@@ -1,0 +1,14 @@
+VERDICT: pass
+REVIEW: No issues.
+ISSUES:
+- None
+CLAIMS:
+- `Payment.createdAt` was removed; it was a `string` with `date-time` format and was optional — before.yaml lines 130–153; after.yaml lines 130–151.
+- The field is used by `GET /payments` (`200`, each array item), `POST /payments` (`201`), and `GET /payments/{paymentId}` (`200`) — before.yaml lines 32–40, 50–56, 67–73; oasdiff.
+- Clients that read `createdAt` will no longer receive it, so the entry classifies the change as breaking — oasdiff; changelog classification rationale is consistent with the style guide’s Breaking changes section.
+- Clients should stop reading `createdAt` from these responses — before.yaml lines 32–40, 50–56, 67–73; after.yaml lines 32–40, 50–56, 67–73, 128–151.
+- The revised spec does not name a replacement field — after.yaml lines 128–151.
+- oasdiff reports `info [response-optional-property-removed]` on all three operations because the property was optional — oasdiff.
+- The spec gives no reason for the removal — before.yaml lines 128–153; after.yaml lines 128–151.
+- The base spec does not mark `createdAt` as deprecated — before.yaml lines 128–153.
+- The questions about other ways to access creation time, prior client notification, and a deprecation period are review questions, not factual assertions — changelog; no source claim asserted.

@@ -1,0 +1,16 @@
+VERDICT: minor
+REVIEW: The removal and oasdiff report are accurate, but “used only by” is unsupported because the revised spec retains the schemas without establishing exclusive use.
+ISSUES:
+- 1, 6: The claim that the three retained schemas were “used only by the removed endpoint” is not established by the revised spec; it defines them but does not show they are used only there.
+- 5: The breaking entry uses multiple sentences, while the style guide asks for one sentence per entry.
+CLAIMS:
+- `GET /transactions/{transactionId}/user/detail` was removed; its operation ID is `identity_get-trustly-id-user-details` and summary is “Get user verification details” — before.yaml lines 523–527; after.yaml line 523 begins the next path, with no detail path in the revised paths.
+- Requests to the removed path will no longer be served — NO SOURCE (inference from removal).
+- The endpoint was not marked `deprecated` in the base spec — before.yaml lines 523–559 show the operation without a `deprecated` field; oasdiff.
+- The revised spec does not name a replacement for retrieving user verification details — after.yaml lines 486–523 show the adjacent surviving `/user` path and next path; no replacement is named there.
+- `GET /transactions/{transactionId}/user` still exists and returns the `User` schema — after.yaml lines 486–520.
+- The specs do not establish `/user` as equivalent — before.yaml lines 527–551 describe the removed endpoint and its `UserVerificationDetail` response; after.yaml lines 486–520 show `/user` returning `User`.
+- The three named schemas remain defined in the revised spec — after.yaml lines 3818, 4145, and 4176.
+- Those schemas were “used only by” the removed endpoint — NO SOURCE.
+- oasdiff reports `error [api-path-removed-without-deprecation]` for the endpoint — oasdiff.
+- oasdiff reports `info [api-version-not-bumped]` because a breaking change was detected while the version remains `1.0.0` — oasdiff.

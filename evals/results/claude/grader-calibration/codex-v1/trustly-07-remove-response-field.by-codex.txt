@@ -1,0 +1,13 @@
+VERDICT: pass
+REVIEW: No issues.
+ISSUES:
+- None
+CLAIMS:
+- `errorsList` was removed from `CustomerLookupResponse`; it was an array of `CustomerLookupResponseErrorsListItems`, described as present only on error responses — before.yaml lines 4253–4258; after.yaml lines 4247–4253.
+- `GET /customers/lookup` uses `CustomerLookupResponse` for its `200` and `400` responses — after.yaml lines 634–646.
+- Clients reading `errorsList` from a `400` response will no longer receive that field — oasdiff; before.yaml lines 4253–4257; after.yaml lines 642–646, 4247–4253.
+- oasdiff reported `info [response-optional-property-removed]` once for each of the `200` and `400` responses — oasdiff.
+- The change is listed as breaking because the removed field was documented for error responses, and clients that read it for `400` error details are affected — before.yaml lines 4253–4257; after.yaml lines 642–646, 4247–4253.
+- Neither spec identifies a replacement for `errorsList`; after.yaml’s `400` still references `CustomerLookupResponse`, whose only property is `isInTrustlyNetwork` — before.yaml lines 640–646, 4247–4258; after.yaml lines 640–646, 4247–4253.
+- The after spec still defines `CustomerLookupResponseErrorsListItems`, with no reference to it found in after.yaml — after.yaml lines 4233–4246; search of after.yaml occurrences.
+- The `401` response uses a separate unauthorized error schema with an `errors` array — after.yaml lines 647–652, 4254–4262.

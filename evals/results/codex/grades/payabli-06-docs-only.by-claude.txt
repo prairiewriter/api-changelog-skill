@@ -1,0 +1,7 @@
+﻿VERDICT: pass
+REVIEW: No issues.
+ISSUES:
+- None
+CLAIMS:
+- No API changes found between these versions: oasdiff ("No changes to report, but the specs are different"; "No breaking changes to report"). The only difference is the description of `POST /Bill/approval/{idBill}`: before.yaml line 11485 reads "Send a bill to a user or list of users to approve." and after.yaml line 11485 adds "Updated wording for the eval." The style guide says to leave out documentation-only edits, so leaving this one out is correct.
+- Needs review: "Nothing to review." This is not a factual claim. No change needs checking, so an empty section is appropriate.

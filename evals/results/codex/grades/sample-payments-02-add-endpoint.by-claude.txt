@@ -1,0 +1,8 @@
+﻿VERDICT: pass
+REVIEW: No issues.
+ISSUES:
+- None
+CLAIMS:
+- `GET /eval-added/status` is a new endpoint: after.yaml lines 112ΓÇô113 (`/eval-added/status:` / `get:`); oasdiff (`info [endpoint-added] ... GET /eval-added/status endpoint added`). It is absent from before.yaml: I checked the paths list, which has only `/payments` (line 9), `/payments/{paymentId}` (line 57) and `/refunds` (line 76).
+- Listed under "New": the style guide puts added endpoints in New, which matches oasdiff's `info` level and the answer key. The changelog doesn't override oasdiff's rating.
+- "Nothing to review": this isn't a factual claim. The `200` response at after.yaml lines 117ΓÇô118 has no schema, which could have been asked about, but leaving it out is acceptable.

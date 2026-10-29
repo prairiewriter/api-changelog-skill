@@ -1,0 +1,11 @@
+﻿VERDICT: pass
+REVIEW: No issues.
+ISSUES:
+- None
+CLAIMS:
+- `GET /transactions/{transactionId}/user/detail` is removed: before.yaml lines 523ΓÇô524 define the path and its `get`. after.yaml has no such path; its `/transactions/{transactionId}/...` paths go from line 486 (`/user`) to line 523 (`/feedback`). oasdiff also reports it (api-path-removed-without-deprecation).
+- oasdiff rates it `error [api-path-removed-without-deprecation]`: oasdiff (changelog and breaking output). The level and rule ID match.
+- It belongs under Breaking changes: oasdiff level `error`. The style guide's section table lists removed endpoints as breaking. This matches the answer key.
+- The specs do not name a replacement: I checked the operation in before.yaml (lines 523ΓÇô534). Its summary and description mention no replacement or successor, and neither spec contains "deprecat" or "replac". The `/transactions/{transactionId}/...` paths in after.yaml (lines 6ΓÇô1675) have no renamed equivalent. The claim is supported because the replacement is absent.
+- The revision keeps API version `1.0.0`: before.yaml line 4, after.yaml line 4, and oasdiff `info [api-version-not-bumped]`.
+- Needs review item asks whether the version should change: this is a question, not a factual claim. It's specific and worth asking, and it's backed by oasdiff's info finding.

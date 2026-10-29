@@ -1,0 +1,7 @@
+﻿VERDICT: pass
+REVIEW: No issues.
+ISSUES:
+- None
+CLAIMS:
+- "No API changes found between these versions": supported by oasdiff ("No changes to report, but the specs are different."; "No breaking changes to report"). The only difference is a new `description` on `GET /payments` at after.yaml line 41. That line is missing from before.yaml (lines 10ΓÇô41, where `post:` follows the 200 response directly). This is a documentation-only edit, and the style guide says to leave those out.
+- "Needs review: Nothing to review": not a factual claim. Leaving the section empty is reasonable because the only difference is a documentation-only edit, oasdiff reported nothing, and nothing is left unresolved.

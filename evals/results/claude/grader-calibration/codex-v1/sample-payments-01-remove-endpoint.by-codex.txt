@@ -1,0 +1,17 @@
+VERDICT: minor
+REVIEW: The claim that affected clients will stop working is an unsupported prediction about client behavior.
+ISSUES:
+- 1: “Clients that create refunds through this endpoint will stop working” is not established by the specs or oasdiff output.
+- 5: The breaking entry follows the required format; the Needs review items identify specific questions raised by the specs.
+CLAIMS:
+- `POST /refunds` (`createRefund`, “Refund a payment”) was removed: before.yaml line 96–98; after.yaml line 76–96 shows the path remains but has only `get`.
+- The endpoint was not marked `deprecated` before removal: before.yaml lines 96–98; oasdiff reports `error [api-removed-without-deprecation]`.
+- Clients using the endpoint will stop working: NO SOURCE
+- The revised spec does not name a replacement: after.yaml lines 76–96; checked the remaining operations in after.yaml.
+- The revised spec offers no other way to create a refund: after.yaml lines 76–96; checked the remaining operations in after.yaml.
+- `GET /refunds` remains available and lists refunds: after.yaml lines 76–95.
+- A migration path or timeline may need to be announced: NO SOURCE
+- `RefundRequest` remains defined in the revised spec: after.yaml lines 137–138.
+- No operation references `RefundRequest` in the revised spec: after.yaml lines 76–96, 97–end; checked the operations and all references.
+- `info.version` is still `1.0.0`: after.yaml lines 2–4; oasdiff reports `info [api-version-not-bumped]` and says the version is still `1.0.0`.
+- Whether the version should be bumped before release: NO SOURCE

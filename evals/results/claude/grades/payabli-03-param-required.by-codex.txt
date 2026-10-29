@@ -1,0 +1,16 @@
+VERDICT: minor
+REVIEW: The required parameter change is correctly covered; the claimed default’s client behavior is unsupported, and the oasdiff info is accurately reported.
+ISSUES:
+- Checklist 1: “To keep the current behavior, send `autocreateUser=false`” is not established by the specs; they only document `default: false`.
+- Checklist 6: The question about whether the server rejects omission or falls back to false is specific and useful.
+CLAIMS:
+- `POST /Bill/approval/{idBill}` has an `autocreateUser` query parameter: before.yaml line 11481, before.yaml line 11495
+- The parameter changed from optional to required: before.yaml line 11498, after.yaml line 11498, oasdiff
+- The parameter is boolean: before.yaml line 11500
+- The parameter’s documented default is `false`: after.yaml line 11501
+- A client must send `autocreateUser` with every request: after.yaml line 11498, oasdiff
+- Sending `false` keeps current behavior: NO SOURCE
+- A default on a required parameter has no effect: NO SOURCE
+- The revised spec marks the parameter required and still gives it a `false` default: after.yaml line 11498, after.yaml line 11501
+- Whether the server rejects omitted requests or falls back to `false` needs confirmation: NO SOURCE
+- oasdiff reports `info [api-version-not-bumped]` because a breaking change was detected while the version remains `1.0.0`: NO SOURCE

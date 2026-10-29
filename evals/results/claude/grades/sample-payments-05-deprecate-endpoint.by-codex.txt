@@ -1,0 +1,11 @@
+VERDICT: minor
+REVIEW: “It still works” is unsupported: the specs keep the operation defined but do not establish runtime behavior.
+ISSUES:
+- Checklist 1: “It still works” is not established by the specs; they show the operation remains defined.
+- Checklist 6: The migration and removal questions are useful; the absence of a replacement, sunset date, and reason is supported by the inspected operation.
+CLAIMS:
+- `GET /payments` is now deprecated — after.yaml line 41.
+- The endpoint still works — NO SOURCE.
+- Its parameters and responses are unchanged — before.yaml lines 13–40 and after.yaml lines 13–41.
+- No replacement endpoint, sunset date, or reason is given in the operation — after.yaml lines 9–41.
+- Clients listing payments may need to migrate, and the endpoint may later be removed — after.yaml lines 9–41 establish the deprecation but state no migration path or removal date; framed as questions in Needs review.

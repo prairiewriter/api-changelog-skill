@@ -1,0 +1,17 @@
+﻿VERDICT: minor
+REVIEW: The removal is accurate and correctly placed under Breaking changes, but the entry doesn't name the `CustomerLookupResponse` schema, which the style guide asks for on schema changes.
+
+ISSUES:
+- 5: The style guide says "For a schema change, name the schema and list the affected endpoints." The entry starts with `GET /customers/lookup` and never names `CustomerLookupResponse`, the schema where `errorsList` was removed.
+- 3: Moving the change from oasdiff's `info` to Breaking changes is sound, because the style guide lists removed response fields as breaking. The reason is only implied ("Clients that read this propertyΓÇª"), though, not stated as an override of oasdiff's rating.
+
+CLAIMS:
+- `errorsList` was an optional property in the response. Source: before.yaml lines 4253ΓÇô4257 (no `required` list in `CustomerLookupResponse`, lines 4247ΓÇô4258).
+- `errorsList` is removed. Source: after.yaml lines 4247ΓÇô4253 (only `isInTrustlyNetwork` remains).
+- The removal affects the `200` and `400` responses of `GET /customers/lookup`. Source: after.yaml lines 635ΓÇô646, and oasdiff.
+- Clients that read this property must stop expecting it. This is an inference from the removal, but it follows directly from it. Source: before.yaml line 4253 vs after.yaml line 4253.
+- oasdiff reports `info [response-optional-property-removed]` for each response. Source: oasdiff (two `info` entries, for `200` and `400`).
+- The revised `400` response still references `CustomerLookupResponse`. Source: after.yaml line 646.
+- `CustomerLookupResponse` no longer defines an error-detail property. Source: after.yaml lines 4247ΓÇô4253.
+- `CustomerLookupResponseErrorsListItems` is still defined in the revised spec. Source: after.yaml lines 4233ΓÇô4246.
+- Nothing references `CustomerLookupResponseErrorsListItems` anymore. Source: I searched after.yaml for the name and found it only at lines 4233 and 4246 (its own definition). The only reference in before.yaml, line 4256, is gone.

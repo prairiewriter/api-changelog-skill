@@ -1,0 +1,13 @@
+VERDICT: minor
+REVIEW: The new endpoint is correctly classified, but “returns the service status” is unsupported because the spec defines no response body.
+ISSUES:
+- Checklist 1: “returns the service status” is not established by the spec; it gives a summary and response description but no body schema.
+- Checklist 6: The Needs review item usefully flags the unspecified response, though “check whether a schema is missing” is a question rather than a confirmed change.
+CLAIMS:
+- A new `GET /eval-added/status` endpoint was added — after.yaml line 112; before.yaml lines 8–9, 57, and 76 show the listed paths and no such endpoint.
+- The endpoint returns the service status — NO SOURCE.
+- The operationId is `evalGetStatus` — after.yaml line 114.
+- oasdiff reported `info [endpoint-added]` — oasdiff.
+- The `200` response has a description and no response body schema — after.yaml lines 116–119.
+- The spec does not say what the response contains — after.yaml lines 116–119.
+- A schema may be missing — NO SOURCE.

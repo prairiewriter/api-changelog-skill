@@ -1,0 +1,12 @@
+VERDICT: minor
+REVIEW: The deprecation is correctly classified, but “still works” is unsupported by the specs.
+ISSUES:
+- Checklist 1: The claim “It still works” is not stated in either spec or the supplied oasdiff output.
+CLAIMS:
+- `POST /accounts/tokenize` is now deprecated — after.yaml line 241 (`deprecated: true`).
+- It still works — NO SOURCE.
+- Its parameters, request body, and responses are unchanged — before.yaml lines 203–240 and after.yaml lines 203–241 show those definitions; oasdiff reports only endpoint deprecation.
+- The spec gives no sunset date — after.yaml lines 196–241 contain no sunset date.
+- The spec does not say what replaces the endpoint, why it is deprecated, or when it will be removed — after.yaml lines 196–241; no replacement, reason, or removal date is specified there.
+- Confirm whether there is a replacement and removal timeline before publishing — NO SOURCE; this is a review recommendation.
+- oasdiff reports `info [endpoint-deprecated]` — supplied oasdiff output.

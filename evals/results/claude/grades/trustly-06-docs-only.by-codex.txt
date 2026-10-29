@@ -1,0 +1,7 @@
+VERDICT: pass
+REVIEW: No issues.
+ISSUES:
+- None
+CLAIMS:
+- “No API changes found between these versions.” — before.yaml line 200 and after.yaml line 200 show only a description wording change; oasdiff reports no changes to report.
+- “Nothing to review.” — oasdiff reports no changes to report; the only spec difference is documentation, which the style guide says to leave out.

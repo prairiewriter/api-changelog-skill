@@ -1,0 +1,13 @@
+﻿VERDICT: pass
+REVIEW: No issues.
+ISSUES:
+- None
+CLAIMS:
+- The change is to `GET /countries`: after.yaml lines 285ΓÇô286; oasdiff ("in API GET /countries")
+- `evalSortOrder` is a new query parameter: after.yaml lines 317ΓÇô318; it doesn't appear in before.yaml (searching for it finds no match); oasdiff ("added the new optional `query` request parameter `evalSortOrder`")
+- The parameter is optional: after.yaml line 319 (`required: false`); oasdiff ([new-optional-request-parameter], info)
+- The parameter sets the sort order of the results: after.yaml line 320 ("Sort order for the results.")
+- The accepted values are `asc` and `desc`: after.yaml lines 323ΓÇô325
+- It belongs in New: oasdiff rates it info with no breaking changes, and the style guide puts optional parameters in New
+- The spec doesn't say which field `evalSortOrder` sorts by: supported by absence. The description at after.yaml line 320 names no field, and lines 317ΓÇô325 contain nothing else about it.
+- The spec doesn't define the order when the parameter is omitted: supported by absence. after.yaml lines 317ΓÇô325 have no `default`.

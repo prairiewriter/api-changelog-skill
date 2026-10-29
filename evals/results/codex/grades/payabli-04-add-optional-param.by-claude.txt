@@ -1,0 +1,12 @@
+﻿VERDICT: minor
+REVIEW: Accurate and correctly classified, but the entry says "Added", which is past tense; the style guide asks for present tense.
+ISSUES:
+- 5 (Style): "Added the optional `evalSortOrder` query parameter" is past tense. The style guide (changelog-style.md line 18) asks for present tense, for example "The optional `evalSortOrder` query parameter is new."
+CLAIMS:
+- `GET /Bill/approval/{idBill}/{approved}` gains a new `evalSortOrder` parameter: after.yaml lines 11601ΓÇô11602, 11627. It's absent from before.yaml, where the parameters run from line 11608 to 11626 and `responses` follows at line 11627. Also in oasdiff.
+- The parameter is a query parameter: after.yaml line 11628 (`in: query`); oasdiff
+- The parameter is optional: after.yaml line 11629 (`required: false`); oasdiff
+- It accepts `asc` or `desc`: after.yaml lines 11633ΓÇô11635
+- oasdiff reports `info [new-optional-request-parameter]`: oasdiff (changelog line "info [new-optional-request-parameter] ... added the new optional `query` request parameter `evalSortOrder`")
+- Placed under New (an optional parameter): matches the style guide (changelog-style.md line 8) and the oasdiff info level. oasdiff breaking reports no breaking changes.
+- "Nothing to review": not a factual claim, and acceptable.

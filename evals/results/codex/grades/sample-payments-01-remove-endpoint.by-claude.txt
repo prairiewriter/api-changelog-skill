@@ -1,0 +1,13 @@
+﻿VERDICT: minor
+REVIEW: The facts are right, but the entry says "was removed" instead of the present tense the style guide asks for, and it doesn't raise the missing migration path under Needs review.
+ISSUES:
+- 5 (Style): The style guide (line 18) asks for present tense, but the entry says "This endpoint was removed." It should say "This endpoint is removed."
+- 5 (Style): The specs don't say what clients should do instead. The style guide (line 19) says to put that question under Needs review, but the changelog only mentions it inside the breaking entry.
+- 5 (Style, cosmetic): The oasdiff level and rule ID are written into the breaking entry itself. The style guide's example doesn't do this, but it's harmless.
+CLAIMS:
+- `POST /refunds` is removed: before.yaml lines 96ΓÇô111 (`post: operationId: createRefund` under `/refunds`). In after.yaml, `/refunds` has only `get` (lines 76ΓÇô95), and `components` starts at line 96. Also in oasdiff ("in API POST /refunds").
+- oasdiff rates it `error [api-removed-without-deprecation]`: oasdiff (changelog and breaking output both show this).
+- It belongs under Breaking changes: oasdiff error level, and the style guide (line 7) lists removed endpoints as breaking. This matches the answer key.
+- Clients can no longer use it: follows from the removal (after.yaml lines 76ΓÇô96, where `/refunds` has no `post`).
+- The revision doesn't name a replacement: I checked the after.yaml paths. They are `/payments` (line 9), `/payments/{paymentId}` (line 57), and `/refunds` with `get` only (lines 76ΓÇô95). No other refund operation exists, though `RefundRequest` (line 138) is still in components. The claim is supported.
+- oasdiff reports `info [api-version-not-bumped]` and the version stays `1.0.0`: oasdiff, plus before.yaml line 4 and after.yaml line 4 (`version: 1.0.0`).

@@ -1,0 +1,16 @@
+VERDICT: minor
+REVIEW: The change is accurately classified, but the claim that clients must send an integer from 1 to 100 is unsupported by the cited specs.
+ISSUES:
+- Checklist 1: “Send `limit` with every request” overstates the change; the specs require it for `GET /payments`, not every API request. Checklist 1: the integer range is supported by both specs, but presenting it as the client action is unnecessary.
+- Checklist 6: The question about the previous default is useful; neither spec defines a `default` for `limit`.
+CLAIMS:
+- `GET /payments`’s `limit` query parameter is now required: before.yaml lines 9–16; after.yaml lines 9–16.
+- Clients must send `limit` with every request: NO SOURCE; the specs show this parameter only on `GET /payments` (before.yaml lines 9–16; after.yaml lines 9–16).
+- `limit` is an integer from 1 to 100: before.yaml lines 18–21; after.yaml lines 18–21.
+- oasdiff reports `error [request-parameter-became-required]`: oasdiff.
+- oasdiff reports `info [api-version-not-bumped]` and says a breaking change was detected while the version remains `1.0.0`: oasdiff.
+- Both specs show `version: 1.0.0`: NO SOURCE; not checked in the retrieved spec lines.
+- Neither spec gives a `default` for `limit`: before.yaml lines 14–21; after.yaml lines 14–21.
+- The specs do not say how many payments were returned when clients left `limit` out: NO SOURCE; the inspected parameter lines give no default, but do not describe runtime behavior.
+- Clients relying on that behavior cannot tell which `limit` preserves their results: NO SOURCE.
+- Someone who knows the service should state the previous default: Needs-review question; not a factual claim.

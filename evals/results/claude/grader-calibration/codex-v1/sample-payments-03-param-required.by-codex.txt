@@ -1,0 +1,12 @@
+VERDICT: pass
+REVIEW: No issues.
+ISSUES:
+- None
+CLAIMS:
+- `GET /payments`’s `limit` query parameter became required; clients must send it with every request — before.yaml line 16; after.yaml line 16.
+- `limit` is an integer from 1 to 100 — before.yaml lines 19–21; after.yaml lines 19–21.
+- oasdiff reports `error [request-parameter-became-required]` — oasdiff output.
+- oasdiff reports `info [api-version-not-bumped]` and says a breaking change was detected while the version remains `1.0.0` — oasdiff output.
+- Both specs show `version: 1.0.0` — before.yaml line 4; after.yaml line 4.
+- The prior `limit` parameter has no specified default; its prior omitted-parameter behavior and equivalent value cannot be confirmed from the specs — before.yaml lines 14–21; after.yaml lines 14–21.
+- The previous default needs confirmation from someone who knows the service — supported by the absence of a `default` in the relevant spec sections, before.yaml lines 14–21 and after.yaml lines 14–21.

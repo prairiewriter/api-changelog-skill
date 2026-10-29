@@ -1,0 +1,13 @@
+VERDICT: fail
+REVIEW: The endpoint addition is correctly listed, but the Needs review claims incorrectly say top-level security is absent and the operation has no security or tags.
+ISSUES:
+- 1, 5: The security and tag claims are contradicted by the spec; these unsupported review items also do not identify a change needing review.
+CLAIMS:
+- `GET /eval-added/status` is a new endpoint — after.yaml line 1747; oasdiff
+- The operation ID is `evalGetStatus` — after.yaml line 1749
+- The `200` response has only a description, with no response schema — after.yaml lines 1751–1753
+- The response description is “The service status.” — after.yaml line 1753
+- The operation declares no `security` — after.yaml lines 1747–1753
+- The operation has no tags — after.yaml lines 1747–1753
+- The spec has no top-level `security` — NO SOURCE
+- Confirm whether the endpoint is meant to be unauthenticated and which tag it belongs under — after.yaml lines 1747–1755 (those lines show no operation security or tags, but tags are declared at the document level)

@@ -1,0 +1,11 @@
+VERDICT: minor
+REVIEW: The deprecation is correctly classified; the claim that the endpoint still works is unsupported by the specs or oasdiff output.
+ISSUES:
+- Checklist 1: “It still works” is not stated in the specs or oasdiff output. Checklist 6: The Needs review questions are specific and useful.
+CLAIMS:
+- `GET /payments` is now deprecated — after.yaml line 41; oasdiff reports endpoint deprecated for GET /payments.
+- The endpoint still works — NO SOURCE
+- Its parameters and responses are unchanged — before.yaml lines 13–40 and after.yaml lines 13–41; the parameters and responses match.
+- No replacement endpoint, sunset date, or reason for deprecation is given — after.yaml lines 9–41; no replacement, sunset date, or reason appears in the GET /payments operation.
+- Clients that list payments need to confirm a migration target and removal timing — after.yaml lines 9–41; those details are absent from the operation.
+- Oasdiff reports endpoint deprecated — oasdiff output: info [endpoint-deprecated], GET /payments.

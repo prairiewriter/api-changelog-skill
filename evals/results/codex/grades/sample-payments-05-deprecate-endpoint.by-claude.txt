@@ -1,0 +1,9 @@
+﻿VERDICT: pass
+REVIEW: No issues.
+ISSUES:
+- None
+CLAIMS:
+- `GET /payments` is deprecated: after.yaml line 41 (`deprecated: true` under `/payments` ΓåÆ `get`, lines 9ΓÇô10). before.yaml has no `deprecated` key anywhere, so the flag is new in this revision.
+- oasdiff reported this as `info [endpoint-deprecated]`: oasdiff (changelog output: "info [endpoint-deprecated] ΓÇª in API GET /payments ΓÇª endpoint deprecated")
+- No sunset date is given, which is correct to omit: after.yaml lines 10ΓÇô41 (the `GET /payments` operation) contain no sunset or `x-` extension. A search of after.yaml for "sunset" and "x-" found nothing.
+- "Nothing to review" (Needs review section): not a factual claim. It's reasonable, because the spec names no replacement or sunset and the style guide doesn't require a question about it.

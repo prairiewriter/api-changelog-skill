@@ -1,0 +1,22 @@
+VERDICT: minor
+REVIEW: The breaking change is correctly reported, but the entry includes unnecessary implementation details and an unsupported client impact claim.
+ISSUES:
+- Checklist 1: “Requests to this path will no longer work” is an inferred consequence stated as fact, with no source in the specs or supplied oasdiff output.
+- Checklist 5: The breaking entry goes beyond the style guide’s concise change statement with the operation ID, summary, deprecation detail, and unsupported client impact.
+- Checklist 6: The migration-path question is useful, but the additional `info.version` review item repeats the supplied oasdiff finding without a specific unresolved question.
+CLAIMS:
+- `GET /v2/templates/{uuid}/versions/{versionUuid}` is removed: before.yaml line 13912; its absence from after.yaml is supported by the listed `/v2/templates/{uuid}` path at after.yaml line 13816 and the supplied oasdiff removal finding.
+- The operation ID is `boardingTemplates_GetTemplateVersion` and the summary is “Get a template version”: before.yaml lines 13914–13915.
+- oasdiff reports `error [api-path-removed-without-deprecation]`: supplied oasdiff output.
+- The base spec did not mark this endpoint deprecated: before.yaml lines 13912–13919.
+- Requests to the removed path will no longer work: NO SOURCE.
+- The revision spec names no replacement for fetching a specific template version: after.yaml lines 13816–13820 and 42189–42191; no matching version-specific path appears in after.yaml.
+- Neither spec says why the endpoint was removed: before.yaml lines 13912–13919 and after.yaml line 13816; no removal rationale appears in these relevant sections.
+- Neither spec says whether a replacement is planned: before.yaml lines 13912–13919 and after.yaml line 13816; no replacement is identified in these relevant sections.
+- `GET /v2/templates/{uuid}` still returns the `Template` schema: after.yaml lines 13816–13820 and 42189–42191.
+- `currentVersion` holds the active `TemplateVersion`: after.yaml lines 42189–42191.
+- The revision spec provides no way to fetch a non-current version by `versionUuid`: after.yaml lines 13816–13820 and 42189–42191; the version-specific endpoint is absent and `currentVersion` is described as active.
+- Clients needing older versions may need a migration path: framed as a question, not a factual claim.
+- oasdiff reports `info [api-version-not-bumped]`: supplied oasdiff output.
+- Both specs show version `1.0.0`: before.yaml line 4; after.yaml line 4.
+- A breaking change was detected while the version remains `1.0.0`: supplied oasdiff output.

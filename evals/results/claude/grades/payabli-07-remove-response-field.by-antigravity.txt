@@ -1,0 +1,16 @@
+VERDICT: pass
+REVIEW: No issues.
+ISSUES:
+- None
+CLAIMS:
+- `responseData` was removed from the `200` response (`SetApprovedBillResponse` schema) of `GET /Bill/approval/{idBill}/{approved}`: oasdiff lines 2-4, before.yaml lines 38085-38086, after.yaml lines 38078-38085
+- Clients reading `responseData` from this response must stop doing so: after.yaml lines 38078-38085, oasdiff lines 2-4
+- In the base spec, `responseData` held the bill identifier on success: before.yaml lines 38087-38088
+- The bill identifier is also the `idBill` path parameter sent in the request: before.yaml lines 11615-11618, after.yaml lines 11615-11618
+- oasdiff reports the change as `info [response-optional-property-removed]`: oasdiff line 2
+- `oasdiff breaking` reports no breaking changes (0 error, 0 warning): oasdiff line 1
+- In the base spec, `responseData` is typed `integer`: before.yaml line 38086
+- In the base spec, `responseData`'s description states it contains "the reason for the error" when `isSuccess` is false: before.yaml lines 38087-38090
+- Neither spec states whether error details are now returned somewhere else: before.yaml line 38083, after.yaml line 38083
+- Neither spec states why the field was removed or whether it remains available during a transition period: before.yaml line 38078, after.yaml line 38078
+- `ModifyApprovalBillResponse` still contains the same `responseData` field in the revision: after.yaml lines 38096-38102, before.yaml lines 38103-38109

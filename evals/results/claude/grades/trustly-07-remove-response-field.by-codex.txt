@@ -1,0 +1,21 @@
+VERDICT: minor
+REVIEW: The changed-field and endpoint claims are supported; the unsupported “clients must stop reading” instruction is the main issue.
+ISSUES:
+- Checklist 1: “Stop reading `errorsList`” is an instruction not stated in either spec or the provided oasdiff output.
+- Checklist 3: Breaking changes is appropriate for a removed response field; the note explains why despite oasdiff’s info rating.
+- Checklist 5: The breaking entry starts with the schema rather than an endpoint, contrary to the style guide’s schema-change instruction to name the schema and list affected endpoints; the information is present, but the format could be clearer.
+- None for checklist 2, 4, and 6.
+CLAIMS:
+- `errorsList` was removed from `CustomerLookupResponse`: before.yaml line 4253; after.yaml lines 4247–4253.
+- The change affects the `200` and `400` responses of `GET /customers/lookup`: before.yaml lines 604–646; after.yaml lines 604–646; oasdiff.
+- `errorsList` was optional: before.yaml lines 4247–4258 (it is not listed as required).
+- `errorsList` was described as “Present only on error responses”: before.yaml line 4257.
+- oasdiff reports `info [response-optional-property-removed]` once for `200` and once for `400`, not as an error: oasdiff.
+- Clients should stop reading `errorsList`: NO SOURCE.
+- A client reading `errorsList` for `400` error details will no longer receive them: before.yaml lines 641–646; after.yaml lines 641–646 and 4247–4253. The spec shows the field is absent, but does not say what clients currently receive at runtime.
+- Neither spec says what replaces `errorsList`: before.yaml lines 4247–4258; after.yaml lines 4247–4253.
+- The after-spec `400` response still uses `CustomerLookupResponse`, which has only `isInTrustlyNetwork`: after.yaml lines 641–646 and 4247–4253.
+- The after-spec defines no error-detail field for a `400`: after.yaml lines 641–646 and 4247–4253.
+- The `401` response uses the `errors` array: after.yaml lines 648–652 and 4254–4261.
+- `CustomerLookupResponseErrorsListItems` remains defined in after.yaml: after.yaml lines 4233–4246.
+- Nothing references `CustomerLookupResponseErrorsListItems` anymore: after.yaml lines 4233–4253; the `CustomerLookupResponse` no longer references it, and the listed endpoint responses reference `CustomerLookupResponse`.

@@ -1,0 +1,7 @@
+﻿VERDICT: pass
+REVIEW: No issues.
+ISSUES:
+- None
+CLAIMS:
+- `POST /Bill/approval/{idBill}` is now deprecated: after.yaml line 11548 (`deprecated: true` under the `post` operation at lines 11481ΓÇô11482). The flag is absent from before.yaml lines 11546ΓÇô11548. Also reported by oasdiff as info `[endpoint-deprecated]` for POST /Bill/approval/{idBill}.
+- The change goes in the Deprecated section: the style guide's Deprecated section covers endpoints newly marked `deprecated`, which matches oasdiff's info-level `endpoint-deprecated`. oasdiff breaking reports no breaking changes.

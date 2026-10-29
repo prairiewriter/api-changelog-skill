@@ -1,0 +1,12 @@
+VERDICT: minor
+REVIEW: The new parameter is documented correctly; the Needs review note adds a question about omitted-parameter behavior that the spec does not define.
+ISSUES:
+- Checklist 1: The omitted-parameter behavior is unspecified; the note is appropriately a question, but “what order results come back in” may imply the spec describes a default order.
+CLAIMS:
+- `GET /countries` gains the optional `evalSortOrder` query parameter — after.yaml lines 285–286, 317–319; its absence from the base parameter list is shown at before.yaml lines 293–317.
+- `evalSortOrder` sets the sort order for results — after.yaml line 320.
+- Allowed values are `asc` and `desc` — after.yaml lines 321–325.
+- The spec does not identify which field is sorted — after.yaml lines 317–325.
+- The spec does not state behavior when `evalSortOrder` is omitted or define a default for it — after.yaml lines 317–325.
+- The “confirm with API owner” recommendation — after.yaml lines 317–325 show the missing details; this is a review suggestion, not a factual spec claim.
+- oasdiff reports a new optional query parameter under `[new-optional-request-parameter]` — oasdiff output provided.

@@ -1,0 +1,10 @@
+﻿VERDICT: pass
+REVIEW: No issues.
+ISSUES:
+- None
+CLAIMS:
+- `GET /payments` has a `limit` query parameter: after.yaml lines 9ΓÇô10, 14ΓÇô15
+- `limit` is now required (it was optional before): before.yaml line 16 (`required: false`), after.yaml line 16 (`required: true`), oasdiff
+- oasdiff rates this as `error [request-parameter-became-required]`: oasdiff
+- Clients must send `limit` with every request: after.yaml line 16 (`required: true`), and the style guide gives this exact wording for this kind of change
+- oasdiff reports `info [api-version-not-bumped]`, and the version is still `1.0.0`: oasdiff, before.yaml line 4, after.yaml line 4

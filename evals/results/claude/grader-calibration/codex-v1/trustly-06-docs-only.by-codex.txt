@@ -1,0 +1,9 @@
+VERDICT: fail
+REVIEW: The changelog misses the changed description for `POST /accounts/tokenize` and incorrectly says no API changes were found.
+ISSUES:
+- 1, 2, 6: The description changed, so “No API changes found” is inaccurate and omits the intended change; “Nothing to review” is filler.
+CLAIMS:
+- No API changes were found between these versions — NO SOURCE
+- There is nothing to review — NO SOURCE
+- `POST /accounts/tokenize` description was changed, with “Updated wording for the eval.” appended — before.yaml line 200, after.yaml line 200
+- oasdiff reports no changes to report, but the specs are different, and suggests running `oasdiff diff` — oasdiff

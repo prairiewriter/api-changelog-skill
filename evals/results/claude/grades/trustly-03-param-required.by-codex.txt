@@ -1,0 +1,20 @@
+VERDICT: minor
+REVIEW: The changelog adds an unsupported claim that requests without `verifyAccount` may be rejected.
+ISSUES:
+- Checklist 1: “Requests without it may now be rejected” is not stated in the specs or oasdiff output.
+CLAIMS:
+- `POST /accounts/tokenize` has a `verifyAccount` query parameter: before.yaml line 196; after.yaml lines 196, 204–205.
+- `verifyAccount` changed from optional to required: before.yaml lines 204–207; after.yaml lines 204–207; oasdiff.
+- Clients should send `verifyAccount` with each request: after.yaml lines 204–209; this follows from the parameter being required.
+- The parameter accepts `true` or `false`: after.yaml lines 208–210.
+- Requests without the parameter may be rejected: NO SOURCE.
+- oasdiff reported `error [request-parameter-became-required]` and the quoted description: oasdiff.
+- The revised spec still has `required: true`, `default: false`, and the description “Default value is false”: after.yaml lines 206–210.
+- “A default does nothing on a required parameter”: NO SOURCE.
+- Someone familiar with the product should confirm the intended requirement and update the description and default: Needs review question; not a factual claim.
+- The specs do not state when the change takes effect: NO SOURCE; relevant operation details checked at before.yaml lines 196–219 and after.yaml lines 196–219.
+- The `400` response describes invalid request parameters: before.yaml lines 218–219; after.yaml lines 218–219.
+- The specs do not connect that response to a missing `verifyAccount`: NO SOURCE; relevant response descriptions checked at before.yaml lines 218–219 and after.yaml lines 218–219.
+- oasdiff reported `info [api-version-not-bumped]` and the quoted description: oasdiff.
+- Both specs have version `1.0.0`: before.yaml line 4; after.yaml line 4.
+- Decide whether the version should be bumped for this release: Needs review question; not a factual claim.

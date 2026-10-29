@@ -1,0 +1,49 @@
+name: Validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  skill:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+
+      # Pinned for reproducibility. Bump on purpose.
+      - name: Install skill-validator
+        run: |
+          go install github.com/agent-ecosystem/skill-validator/cmd/skill-validator@v1.6.1
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      - name: Validate skill structure
+        run: skill-validator validate structure --strict --emit-annotations skills/
+
+  evals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install oasdiff
+        run: curl -fsSL https://raw.githubusercontent.com/oasdiff/oasdiff/main/install.sh | version=1.35.0 sh
+
+      # Uses only the committed sample spec, so CI never downloads third-party specs.
+      - name: Build eval cases from the sample spec
+        run: |
+          pip install pyyaml
+          python scripts/make_cases.py evals/fixtures/sample-payments.yaml
+
+      - name: Check oasdiff sees each case's change
+        run: python scripts/check_cases.py

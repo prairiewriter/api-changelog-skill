@@ -1,0 +1,18 @@
+VERDICT: minor
+REVIEW: The endpoint is correctly listed under New, but “returns the service status” claims response content the spec does not define.
+ISSUES:
+- Checklist 1: “returns the service status” is inferred; the response has no body schema.
+- Checklist 6: The questions about the unspecified response body and missing security may be useful; the generated-docs concern is less useful and not established by the spec.
+CLAIMS:
+- `GET /eval-added/status` is a new endpoint — oasdiff; after.yaml line 20694
+- It returns the service status — NO SOURCE; after.yaml line 20697 says “Get service status,” but that is a summary, and lines 20698–20700 define no response body schema
+- Operation ID is `evalGetStatus` — after.yaml line 20696
+- It takes no parameters — after.yaml lines 20694–20700 show no parameters
+- It returns `200` on success — after.yaml lines 20698–20700 define a `200` response
+- The `200` response has description “The service status.” and no response body schema — after.yaml lines 20698–20700
+- The operation has no `security` requirement — after.yaml lines 20694–20700
+- The spec has no top-level `security` — after.yaml; no top-level `security` is present
+- Other operations declare `security` per operation (329 in `after.yaml`) — after.yaml; per-operation security declarations are present, but no line source establishes the count
+- The operation has no tags — after.yaml lines 20694–20701
+- It may not appear under an existing API group in generated docs — NO SOURCE
+- oasdiff reports endpoint-added as info — oasdiff

@@ -1,0 +1,13 @@
+VERDICT: minor
+REVIEW: The change is correctly classified, but the changelog asserts an unspecified default and omitted-parameter behavior without checking those claims against the spec.
+ISSUES:
+- Checklist 1: “The spec doesn't give a default” and “doesn't say what order results come back in when the parameter is omitted” are unsupported claims; the nearby parameter definition gives no default or omission behavior, but that alone does not establish result ordering.
+CLAIMS:
+- A new optional `evalSortOrder` query parameter affects `GET /payments` — after.yaml lines 9–13, 32–34; oasdiff.
+- The parameter sets the sort order for the results — after.yaml line 35.
+- Accepted values are `asc` and `desc` — after.yaml lines 36–40.
+- The spec doesn't say which field `evalSortOrder` sorts by — after.yaml lines 32–40.
+- The spec doesn't give a default — after.yaml lines 32–40.
+- The spec doesn't say what order results come back in when the parameter is omitted — NO SOURCE.
+- Confirm these details with someone who knows the product before publishing — NO SOURCE.
+- No claim about oasdiff’s rating or rule ID — changelog contains none.

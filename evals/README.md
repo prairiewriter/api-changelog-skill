@@ -59,9 +59,18 @@ powershell -ExecutionPolicy Bypass -File .\scripts\run-evals.ps1 -Agent codex -C
 
 The `-Cases` parameter takes `*` and `?` wildcards, but not ranges such as `[67]`.
 
-For each case, the script deletes the case's earlier changelog, so that a failed run can't leave a stale result that looks like a pass. It then runs the agent and saves the session's output to `results/AGENT/CASE.log`. After the last case, the script runs the scorer.
+For each case, the script does the following:
 
-Codex CLI runs in its `workspace-write` sandbox, so it can write only inside `evals/work/`. If an agent runs out of quota, the script stops. Run the remaining cases later.
+1. Deletes the case's earlier changelog and review file, so that a failed run can't leave a stale result that looks like a pass.
+2. Builds an isolated folder for the run, outside the repository, in your temporary folder. The folder holds only the case's two specs and a copy of the skill, so the agent can't see another agent's changelogs or the results of earlier runs.
+3. Runs the agent there, and saves the session's output to `results/AGENT/CASE.log`.
+4. Copies the changelog and the review file back to the case's folder. If the agent saved them in the wrong folder, the script recovers them and records that in the log. If the agent wrote no changelog, the script keeps the isolated folder so that you can see what happened.
+
+After the last case, the script runs the scorer.
+
+Codex CLI runs in its `workspace-write` sandbox, so it can write only inside the isolated folder. If an agent runs out of quota, the script stops. Run the remaining cases later. Claude Code and Codex CLI have separate quotas, and each run is isolated, so you can run both agents at the same time, in two terminals.
+
+The scorer counts a run as FAIL when the agent ran but wrote no changelog, and as "not run" only when there's no log. It also checks the review file's format, and notes files that were saved in the wrong folder or that aren't UTF-8.
 
 ### Grade the changelogs
 
@@ -109,7 +118,7 @@ To use Antigravity CLI as a grader, first allow the `read_file(*)` rule in its p
 
 Graders can be wrong. To record your own verdict on a changelog, edit the Writer review column in `results/AGENT/scores.md`. Start the review with pass, minor, or fail, such as `minor: past tense in the entry`. The report uses your verdict instead of the graders' verdicts. The scorer keeps your reviews when you run it again.
 
-A writer review covers whether the changelog matches the specs: the right change, in the right section, worded as the style guide asks, with nothing invented. It doesn't settle how the API behaves or whether the spec is right. Those questions belong to the engineers who own the spec. The skill lists them in the Needs review section of each changelog.
+A writer review covers whether the changelog matches the specs: the right change, in the right section, worded as the style guide asks, with nothing invented. It doesn't settle how the API behaves or whether the spec is right. Those questions belong to the engineers who own the spec. The skill lists them in the review file next to each changelog. (In the results from the tested version, they're in the changelog's Needs review section.)
 
 ## Keep the answer keys out of reach
 

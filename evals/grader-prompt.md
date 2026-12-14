@@ -2,6 +2,7 @@ You are reviewing an API changelog that another AI agent wrote. You're checking 
 
 Case folder: {CASE}
 Changelog to review: {CASE}/changelog-{AGENT}.md
+Review file (internal questions and evidence, never published): {CASE}/changelog-{AGENT}.review.md
 Specs: {CASE}/before.yaml (base) and {CASE}/after.yaml (revision)
 Style guide the changelog should follow: .claude/skills/api-changelog/references/changelog-style.md
 Intended change (the answer key): {INTENDED}
@@ -19,11 +20,11 @@ Check the changelog against this list:
 1. Accuracy: every factual claim comes from the specs or the oasdiff output. Flag any claim that's inferred but stated as fact.
 2. Coverage: the intended change is described, and no change is invented. The style guide says to leave out documentation-only edits (descriptions, summaries, examples), so leaving one out is correct, not a missing change.
 3. Classification: the change is in the right section. If the changelog overrides oasdiff's rating, the reason is stated and sound.
-4. oasdiff: anything the changelog says oasdiff reported matches your oasdiff output, including the level and rule ID.
+4. oasdiff: anything the review file says oasdiff reported matches your oasdiff output, including the level and rule ID.
 5. Style: the entries follow the style guide.
-6. Needs review: the items are specific and useful, not filler. Questions in this section aren't factual claims; judge them on whether they're worth asking, not on sources.
+6. Review file: the questions are specific and useful, not filler. Questions aren't factual claims; judge them on whether they're worth asking, not on sources. Nothing internal (questions, oasdiff rule IDs or levels, notes to the writer) appears in the changelog; any that does is at least minor.
 
-Before you choose a verdict, find the source of every factual claim in the changelog: what changed, which endpoints are affected, field types and values, what clients must do, and anything said about oasdiff. A source is a line in before.yaml or after.yaml, or a line of the oasdiff output above. A claim that sounds reasonable but has no source is an unsupported claim, even if it's probably true. A claim that something is missing from the spec (no replacement named, no reason given) is supported if you checked the relevant part of the spec and it's absent; cite the lines you checked. List each claim and its source under CLAIMS in your reply.
+Before you choose a verdict, find the source of every factual claim in the changelog and the review file: what changed, which endpoints are affected, field types and values, what clients must do, and anything said about oasdiff. A source is a line in before.yaml or after.yaml, or a line of the oasdiff output above. A claim that sounds reasonable but has no source is an unsupported claim, even if it's probably true. A claim that something is missing from the spec (no replacement named, no reason given) is supported if you checked the relevant part of the spec and it's absent; cite the lines you checked. List each claim and its source under CLAIMS in your reply.
 
 Choose one verdict:
 

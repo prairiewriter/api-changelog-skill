@@ -1,7 +1,0 @@
-﻿VERDICT: pass
-REVIEW: No issues.
-ISSUES:
-- None
-CLAIMS:
-- `GET /eval-added/status` is a new endpoint (New section): after.yaml lines 20694ΓÇô20695 (path `/eval-added/status` with `get`); missing from before.yaml (a search for `eval-added` matches only after.yaml); oasdiff reports `info [endpoint-added] ... in API GET /eval-added/status endpoint added`
-- Listing it under New, with nothing under Breaking changes, fits oasdiff's `info` level and its "No breaking changes to report" result: oasdiff

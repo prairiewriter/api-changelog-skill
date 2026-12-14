@@ -114,6 +114,8 @@ Codex CLI stopped instead of writing a changelog without oasdiff, as the skill t
 
 The style guide asks each breaking change to say what a client must do. That leads to sentences such as "Requests without it may be rejected" or "The endpoint still works." Neither spec says those things. They're reasonable inferences, and Codex CLI, as a grader, flagged them every time. Whether a changelog states likely consequences, or only facts from the spec, is a style decision for the team that owns the changelog.
 
+After these tests, the skill and the style guide were changed to leave out predictions of server behavior and to ask about them instead. A team that wants likely consequences in its changelog can delete that rule from the style guide. The questions also moved out of the changelog into a separate review file. These changes haven't been re-tested yet.
+
 ### The two agents as writers
 
 The two agents wrote different kinds of changelogs:

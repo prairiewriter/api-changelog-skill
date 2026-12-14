@@ -1,7 +1,3 @@
 ﻿## New
 
-- `GET /eval-added/status`: New endpoint.
-
-## Needs review
-
-Nothing to review.
+- `GET /eval-added/status`: New endpoint for getting service status.

@@ -1,7 +1,0 @@
-VERDICT: pass
-REVIEW: No issues.
-ISSUES:
-- None
-CLAIMS:
-- No API changes found — supported as a summary because the only difference is a documentation-only edit; before.yaml lines 9–17 and after.yaml lines 9–17, 41.
-- Nothing to review — the style guide excludes documentation-only edits; changelog-style.md, “Don’t”; after.yaml line 41.

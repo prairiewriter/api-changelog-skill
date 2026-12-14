@@ -42,8 +42,45 @@ jobs:
       # Uses only the committed sample spec, so CI never downloads third-party specs.
       - name: Build eval cases from the sample spec
         run: |
-          pip install pyyaml
+          pip install pyyaml==6.0.2
           python scripts/make_cases.py evals/fixtures/sample-payments.yaml
 
       - name: Check oasdiff sees each case's change
         run: python scripts/check_cases.py
+
+      - name: Test the render script
+        run: python scripts/test_render.py
+
+      - name: Test the scoring script
+        run: python scripts/test_score.py
+
+  # The eval scripts are PowerShell and the agents run on Windows, so test there
+  # too: PowerShell syntax, and Python's file encoding on Windows.
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check that the PowerShell scripts parse
+        shell: pwsh
+        run: |
+          $failed = $false
+          foreach ($f in Get-ChildItem scripts -Filter *.ps1) {
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$null, [ref]$errors) | Out-Null
+            foreach ($e in $errors) {
+              Write-Host "::error file=scripts/$($f.Name),line=$($e.Extent.StartLineNumber)::$($e.Message)"
+              $failed = $true
+            }
+          }
+          if ($failed) { exit 1 }
+          Write-Host "All PowerShell scripts parse."
+
+      - name: Test the render and scoring scripts on Windows
+        run: |
+          python scripts/test_render.py
+          python scripts/test_score.py

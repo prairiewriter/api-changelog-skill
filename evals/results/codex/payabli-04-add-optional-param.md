@@ -1,7 +1,3 @@
 ﻿## New
 
-- `GET /Bill/approval/{idBill}/{approved}`: Added the optional `evalSortOrder` query parameter, which accepts `asc` or `desc`. oasdiff reports `info [new-optional-request-parameter]`.
-
-## Needs review
-
-Nothing to review.
+- `GET /Bill/approval/{idBill}/{approved}`: The optional `evalSortOrder` query parameter accepts `asc` or `desc` to specify sort order.

@@ -1,7 +1,3 @@
-﻿## New
+## New
 
-- `GET /payments`: Added the optional `evalSortOrder` query parameter. oasdiff reports `info [new-optional-request-parameter]`.
-
-## Needs review
-
-Nothing to review.
+- `GET /payments`: The optional `evalSortOrder` query parameter is available to set the sort order for results. It accepts `asc` or `desc`.

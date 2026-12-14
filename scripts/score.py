@@ -3,12 +3,21 @@
 Usage:
     python scripts/score.py AGENT
 
-Reads evals/work/<case>/changelog-<AGENT>.md, compares each with
-evals/answers/<case>.json, copies the changelogs to evals/results/<AGENT>/,
-and writes evals/results/<AGENT>/scores.md.
+Reads evals/work/<case>/changelog-<AGENT>.md and the review file next to it
+(changelog-<AGENT>.review.md), compares the changelog with
+evals/answers/<case>.json, copies both files to evals/results/<AGENT>/, and
+writes evals/results/<AGENT>/scores.md.
 
-The checks are deliberately simple: they test whether the right endpoint or
-field shows up in the right section. They don't judge the writing. Read every
+The checks are deliberately simple. They don't judge the writing. They test:
+
+- whether the right endpoint or field shows up in the right section
+- whether anything internal leaked into the changelog (a Needs review or
+  Questions section, or a mention of oasdiff)
+- whether the review file exists and has the expected format
+- whether the agent ran but wrote no changelog (a fail, not "not run")
+- whether the agent saved its files in the wrong folder (recorded by
+  run-evals.ps1 in the case's log; a note, not a fail)
+- whether each file is UTF-8 (a note, not a fail) Read every
 changelog yourself and fill in the Writer review column: does the changelog
 match the specs? Reviews are kept when you run the script again.
 """
@@ -30,7 +39,10 @@ SECTIONS = {
     "changed": "changed",
     "deprecat": "deprecated",
     "review": "review",
+    "question": "review",
 }
+
+LEAK = re.compile(r"\boasdiff\b|\b(error|warning|info) \[[a-z0-9-]+\]", re.I)
 
 
 def sections(markdown):
@@ -49,6 +61,33 @@ def sections(markdown):
     return found
 
 
+def read(path):
+    """Return (text, is_utf8). Falls back to Windows-1252, which some agents
+    write on Windows, so a file in the wrong encoding is reported, not fatal."""
+    data = path.read_bytes()
+    try:
+        return data.decode("utf-8-sig"), True
+    except UnicodeDecodeError:
+        return data.decode("cp1252", errors="replace"), False
+
+
+def review_problems(text):
+    """Format problems in a review file. See the style guide's Review file section."""
+    problems = []
+    lines = text.lstrip().splitlines()
+    if not lines or not lines[0].startswith("Internal"):
+        problems.append("review file doesn't start with the Internal line")
+    headings = [l.lower() for l in lines if re.match(r"^#{1,6}\s", l)]
+    if not any("question" in h for h in headings):
+        problems.append("review file has no Questions heading")
+    if not any("evidence" in h for h in headings):
+        problems.append("review file has no Evidence heading")
+    return problems
+
+
+MISPLACED = "[run-evals] The agent saved"
+
+
 def has_items(text):
     return any(re.match(r"^\s*([-*]|\d+\.)\s+\S", line) for line in text.splitlines())
 
@@ -63,12 +102,15 @@ def check(answer, markdown):
     terms = answer["must_mention"]
     expect = answer["expect"]
     notes = []
-    if "review" not in secs:
-        notes.append("no Needs review section")
+    leaked = "review" in secs or bool(LEAK.search(markdown))
+    if "review" in secs:
+        notes.append("internal section in the changelog")
+    if LEAK.search(markdown):
+        notes.append("changelog mentions oasdiff")
 
     if expect == "none":
         listed = [s for s in ("breaking", "new", "changed", "deprecated") if has_items(secs.get(s, ""))]
-        ok = not listed and "no api changes" in markdown.lower()
+        ok = not listed and "no api changes" in markdown.lower() and not leaked
         if listed:
             notes.append("listed changes in: " + ", ".join(listed))
         return ok, notes
@@ -93,7 +135,7 @@ def check(answer, markdown):
         notes.append("judgment call: check the explanation")
     else:
         ok, notes = False, notes + [f"unknown expectation: {expect}"]
-    return ok, notes
+    return ok and not leaked, notes
 
 
 def saved_reviews(path):
@@ -109,6 +151,17 @@ def saved_reviews(path):
             if len(cells) >= 5 and cells[-1] and cells[0] not in ("Case", "---"):
                 reviews[cells[0]] = cells[-1]
     return reviews
+
+
+def saved_checks(path):
+    """The Check column of scores.md, keyed by case: pass, FAIL, or not run."""
+    checks = {}
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if len(cells) >= 3 and cells[0] not in ("Case", "---") and cells[2] in ("pass", "FAIL", "not run"):
+                checks[cells[0]] = cells[2]
+    return checks
 
 
 def auto_review(grades, case):
@@ -136,18 +189,55 @@ def main(agent):
     out.mkdir(parents=True, exist_ok=True)
     reviews = saved_reviews(out / "scores.md")
     grades = out / "grades"
-    rows, passed, ran, missing = [], 0, 0, 0
+    rows, passed, ran, missing, misplaced, not_utf8 = [], 0, 0, 0, 0, 0
     for answer_file in sorted(ANSWERS.glob("*.json")):
         answer = json.loads(answer_file.read_text(encoding="utf-8"))
         case = answer["case"]
         result = WORK / case / f"changelog-{agent}.md"
+        review = result.with_name(result.stem + ".review.md")
+        log = out / f"{case}.log"
+        notes = []
+        if log.exists() and MISPLACED in read(log)[0]:
+            misplaced += 1
+            notes.append("saved in the wrong folder (recovered)")
+
         if not result.exists():
-            missing += 1
-            rows.append((case, answer["title"], "not run", "no changelog file"))
+            if log.exists():
+                # The agent ran but wrote no changelog. That's a fail, not "not run".
+                ran += 1
+                if review.exists():
+                    shutil.copy(review, out / f"{case}.review.md")
+                    notes.append("review file written")
+                    if not read(review)[1]:
+                        not_utf8 += 1
+                        notes.append("review file isn't UTF-8")
+                rows.append((case, answer["title"], "FAIL", "; ".join(["agent ran but wrote no changelog"] + notes)))
+            else:
+                missing += 1
+                rows.append((case, answer["title"], "not run", "no changelog file"))
             continue
+
         ran += 1
         shutil.copy(result, out / f"{case}.md")
-        ok, notes = check(answer, result.read_text(encoding="utf-8-sig"))  # Codex on Windows may write a BOM
+        text, utf8 = read(result)
+        ok, check_notes = check(answer, text)
+        notes += check_notes
+        if not utf8:
+            not_utf8 += 1
+            notes.append("changelog isn't UTF-8")
+        if review.exists():
+            shutil.copy(review, out / f"{case}.review.md")
+            rtext, rutf8 = read(review)
+            problems = review_problems(rtext)
+            if problems:
+                ok = False
+                notes += problems
+            if not rutf8:
+                not_utf8 += 1
+                notes.append("review file isn't UTF-8")
+        else:
+            ok = False
+            notes.append("no review file")
         passed += ok
         rows.append((case, answer["title"], "pass" if ok else "FAIL", "; ".join(notes)))
 
@@ -155,6 +245,8 @@ def main(agent):
         f"# Results: {agent}",
         "",
         f"Automatic checks passed: {passed} of {ran} cases run ({missing} not run yet).",
+        "",
+        f"Saved in the wrong folder: {misplaced}. Files that aren't UTF-8: {not_utf8}.",
         "",
         "Auto review comes from another agent (scripts/grade.ps1) and can be wrong. "
         "Check each changelog against the specs and record your verdict in Writer review, starting with pass, minor, or fail; "

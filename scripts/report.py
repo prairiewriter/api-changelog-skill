@@ -5,7 +5,7 @@ Usage:
 
 For every agent folder in evals/results/ that has a scores.md, the script reads:
 
-- the automatic checks, rerun with the rules in score.py,
+- the automatic checks, as score.py last recorded them in scores.md,
 - the grades that other agents gave, in grades/<case>.by-<grader>.txt,
 - the writer reviews, from the last column of scores.md.
 
@@ -79,22 +79,19 @@ def human_verdict(review):
 def load(agent):
     """One row for each case."""
     reviews = score.saved_reviews(RESULTS / agent / "scores.md")
+    checks = score.saved_checks(RESULTS / agent / "scores.md")
     rows = []
     for answer_file in sorted(ANSWERS.glob("*.json")):
         answer = json.loads(answer_file.read_text(encoding="utf-8"))
         case = answer["case"]
-        changelog = WORK / case / f"changelog-{agent}.md"
         row = {
             "case": case,
             "title": answer["title"],
             "grades": grader_verdicts(agent, case),
             "review": reviews.get(case, ""),
         }
-        if not changelog.exists():
-            row["check"] = "not run"
-        else:
-            ok, _ = score.check(answer, changelog.read_text(encoding="utf-8-sig"))
-            row["check"] = "pass" if ok else "FAIL"
+        # score.py is the one source of truth for the automatic checks.
+        row["check"] = checks.get(case, "not run")
         row["human"] = human_verdict(row["review"])
         if row["check"] != "pass":
             row["result"] = "red"

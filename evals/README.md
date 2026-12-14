@@ -17,6 +17,7 @@ Each spec gets the following seven cases:
 | `05-deprecate-endpoint` | An endpoint is marked as deprecated. | Deprecated |
 | `06-docs-only` | Only a description changes. | No changes listed |
 | `07-remove-response-field` | An optional response field is removed. | A judgment call |
+| `08-several-changes` | Cases 01 to 05 and 07 at once, each on a different endpoint where possible. | Each change in its own section |
 
 The cases run against every spec in `specs/`, plus `fixtures/sample-payments.yaml`. If a spec has no suitable target for a case, the script skips that case.
 
@@ -42,6 +43,18 @@ To download oasdiff and the specs, build the cases in `evals/work/`, and install
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\setup.ps1
 ```
+
+### Run everything with one command
+
+To rebuild the cases, run both agents at the same time, score them, and build the review packets, run:
+
+```powershell
+.\scripts\run-all.ps1
+```
+
+It can take an hour, and you can leave it running. Each agent's progress goes to `results\AGENT\run.txt`. If an agent runs out of quota, it stops. After the quota resets, run `.\scripts\run-all.ps1 -Resume` to run only the cases that don't have a changelog yet.
+
+The sections that follow run each step separately.
 
 ### Run the cases
 
@@ -70,7 +83,17 @@ After the last case, the script runs the scorer.
 
 Codex CLI runs in its `workspace-write` sandbox, so it can write only inside the isolated folder. If an agent runs out of quota, the script stops. Run the remaining cases later. Claude Code and Codex CLI have separate quotas, and each run is isolated, so you can run both agents at the same time, in two terminals.
 
-The scorer counts a run as FAIL when the agent ran but wrote no changelog, and as "not run" only when there's no log. It also checks the review file's format, and notes files that were saved in the wrong folder or that aren't UTF-8.
+The scorer counts a run as FAIL when the agent ran but wrote no changelog, and as "not run" only when there's no log. It also checks the review file's format, and notes files that were saved in the wrong folder or that aren't UTF-8. It runs the skill's own coverage check too: a change that oasdiff found but neither file mentions is a FAIL. That check needs oasdiff on the PATH.
+
+### Review a sample by hand
+
+The automatic checks don't judge whether each sentence is right. Review a sample of cases yourself. To build a review packet for each case in the default sample of 10, run:
+
+```powershell
+python scripts\review_packet.py
+```
+
+Each packet, in `evals\review\`, has what changed in the specs, oasdiff's output, the changelog, the review file, every name in code format marked as found or not found in the specs, and a checklist. Record your verdict in the Writer review column of `results\AGENT\scores.md`. The packets contain lines from the specs, so they aren't committed.
 
 ### Grade the changelogs
 

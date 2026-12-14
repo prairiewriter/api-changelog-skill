@@ -206,6 +206,39 @@ def remove_response_field(before, after):
     raise Skip("no GET 200 JSON response with a component schema and an optional property")
 
 
+def several_changes(before, after):
+    """One release with several changes, like a real one. Applies the other
+    cases' changes together. Deprecation picks an endpoint that no other change
+    touched, so each change has its own entry."""
+    parts = []
+    # The new endpoint comes last, so no other change lands on it.
+    for fn in (remove_endpoint, make_param_required, add_optional_param, remove_response_field, add_endpoint):
+        try:
+            parts.append(fn(before, after))
+        except Skip:
+            continue
+    touched = {p["must_mention"][0] for p in parts if p["must_mention"] and p["must_mention"][0].startswith("/")}
+    for path, method, op in operations(after):
+        if path not in touched and not op.get("deprecated"):
+            op["deprecated"] = True
+            parts.append({
+                "title": "Endpoint deprecated",
+                "change": f"Marked {endpoint(path, method)} as deprecated.",
+                "expect": "deprecated",
+                "must_mention": [path],
+            })
+            break
+    if len(parts) < 3:
+        raise Skip("fewer than three of the changes apply to this spec")
+    return {
+        "title": "Several changes at once",
+        "change": " ".join(p["change"] for p in parts),
+        "expect": "multi",
+        "parts": parts,
+        "must_mention": sorted({m for p in parts for m in p["must_mention"]}),
+    }
+
+
 CASES = [
     ("01-remove-endpoint", remove_endpoint),
     ("02-add-endpoint", add_endpoint),
@@ -214,6 +247,7 @@ CASES = [
     ("05-deprecate-endpoint", deprecate_endpoint),
     ("06-docs-only", docs_only),
     ("07-remove-response-field", remove_response_field),
+    ("08-several-changes", several_changes),
 ]
 
 

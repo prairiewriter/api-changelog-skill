@@ -54,6 +54,19 @@ jobs:
       - name: Test the scoring script
         run: python scripts/test_score.py
 
+      # Includes a test against the real oasdiff output for a built case.
+      - name: Test the skill's prepare and check script
+        run: python scripts/test_tool.py
+
+      - name: Check that the skill's check passes on a correct changelog
+        run: |
+          python skills/api-changelog/scripts/changelog_tool.py doctor || true
+          case=evals/work/sample-payments-03-param-required
+          python skills/api-changelog/scripts/changelog_tool.py prepare $case/before.yaml $case/after.yaml --changelog /tmp/ci/changelog.md
+          printf '%s\n' '## Breaking changes' '' '- `GET /payments`: The `limit` query parameter is now required. Send `limit` with every request.' > /tmp/ci/changelog.md
+          printf '%s\n' "Internal: don't publish. Questions and evidence for changelog.md." '' '## Questions for Engineering' '' 'No open questions.' '' '## Evidence' '' '- `GET /payments`: `error [request-parameter-became-required]`' > /tmp/ci/changelog.review.md
+          python skills/api-changelog/scripts/changelog_tool.py check /tmp/ci/changelog.md
+
   # The eval scripts are PowerShell and the agents run on Windows, so test there
   # too: PowerShell syntax, and Python's file encoding on Windows.
   windows:
@@ -84,3 +97,4 @@ jobs:
         run: |
           python scripts/test_render.py
           python scripts/test_score.py
+          python scripts/test_tool.py

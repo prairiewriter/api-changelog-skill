@@ -80,6 +80,16 @@ Replace `REPOSITORY_PATH` with the path to your copy of this repository.
 
 To confirm that the skill is installed, start the agent in your project and ask `What skills do you have?`. The list includes `api-changelog`.
 
+### Check the setup
+
+To check that everything is in place, run the skill's setup check from your project's root folder. Use the path where you copied the skill:
+
+```sh
+python .claude/skills/api-changelog/scripts/changelog_tool.py doctor
+```
+
+It checks Python, oasdiff and its version, and Git, and shows where the skill is installed. If something's missing, it says how to fix it.
+
 ### Customize the style guide
 
 In the folder that you copied, open `api-changelog/references/changelog-style.md`, and change it to match your team's changelog:
@@ -127,18 +137,41 @@ To draft the changelog, start the agent in your project (`claude` or `codex`), a
 Use the api-changelog skill. Write a changelog comparing openapi-base.yaml (base) to openapi.yaml (revision). Save it as changelog-draft.md.
 ```
 
-The agent might ask for permission to run oasdiff and to save the files. Allow both. If it asks to read files that aren't related to the spec, deny the request.
+If your spec is in Git, you can skip saving the base spec and name the release tag instead:
+
+```text
+Use the api-changelog skill. Write a changelog for openapi.yaml since the v1.4.0 tag. Save it as changelog-draft.md.
+```
+
+The agent might ask for permission to run Python (for the skill's scripts), to run oasdiff, and to save the files. Allow those. If it asks to read files that aren't related to the spec, deny the request.
 
 To draft the changelog without an interactive session in Claude Code, run this command:
 
 ```sh
-claude -p "Use the api-changelog skill. Write a changelog comparing openapi-base.yaml (base) to openapi.yaml (revision). Save it as changelog-draft.md." --allowedTools "Bash(oasdiff *)" "Read" "Grep" "Glob" "Write"
+claude -p "Use the api-changelog skill. Write a changelog comparing openapi-base.yaml (base) to openapi.yaml (revision). Save it as changelog-draft.md." --allowedTools "Bash(oasdiff *)" "Bash(python *)" "Read" "Grep" "Glob" "Write" "Edit"
 ```
 
-The skill writes two files:
+On some systems the Python command is `python3` or `py`. Allow the one that your system uses.
+
+The skill does the following:
+
+1. Runs `scripts/changelog_tool.py prepare`, which runs oasdiff, stops on any error, and saves the facts in `changelog-draft.facts.json`.
+2. Writes the changelog and the review file.
+3. Runs `scripts/changelog_tool.py check`, and fixes what it reports. The check confirms that both files exist and are UTF-8, that the review file has the right format, that nothing internal is in the changelog, that every change oasdiff found is in the changelog or the review file, and that every name in code format exists in the specs.
+
+The agent then tells you what the check reported. You can run the check yourself at any time:
+
+```sh
+python .claude/skills/api-changelog/scripts/changelog_tool.py check changelog-draft.md
+```
+
+The check confirms that the draft is complete and well-formed. It doesn't confirm that each sentence is right; that's the review below.
+
+The skill writes three files:
 
 - `changelog-draft.md`: the changelog, with up to four sections (Breaking changes, New, Changed, and Deprecated). The skill leaves out sections that have no entries.
 - `changelog-draft.review.md`: the review file. It has the questions for Engineering, as checkboxes, and the oasdiff level and rule ID for each entry. It's internal. Don't publish it, and don't copy it into your docs.
+- `changelog-draft.facts.json`: oasdiff's output, which the check uses. It's internal too.
 
 ### Check the draft
 

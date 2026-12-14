@@ -4,6 +4,7 @@
 #   .\scripts\run-evals.ps1                     # every case
 #   .\scripts\run-evals.ps1 -Cases "trustly-*"  # cases matching a pattern
 #   .\scripts\run-evals.ps1 -Agent codex        # Codex CLI instead of Claude Code
+#   .\scripts\run-evals.ps1 -OnlyMissing        # skip cases that already have a changelog
 #
 # Each case runs in its own empty folder outside the repo. The folder holds
 # only the case's two specs and a copy of the skill, so the agent can't see
@@ -16,7 +17,8 @@
 
 param(
     [ValidateSet("claude", "codex")][string]$Agent = "claude",
-    [string]$Cases = "*"
+    [string]$Cases = "*",
+    [switch]$OnlyMissing
 )
 
 $ErrorActionPreference = "Stop"
@@ -43,6 +45,10 @@ foreach ($folder in $folders) {
     $outName = "changelog-$Agent.md"
     $reviewName = "changelog-$Agent.review.md"
     $log = Join-Path $results "$c.log"
+    if ($OnlyMissing -and (Test-Path (Join-Path $folder.FullName $outName))) {
+        Write-Host "=== $c (already done, skipped)"
+        continue
+    }
     Write-Host "=== $c"
 
     # Remove this agent's earlier output for the case.
@@ -64,7 +70,8 @@ foreach ($folder in $folders) {
     $ErrorActionPreference = "Continue"
     try {
         if ($Agent -eq "claude") {
-            claude -p $prompt --allowedTools "Bash(oasdiff *)" "Read" "Grep" "Glob" "Write" 2>&1 | Out-File -Encoding utf8 $log
+            # Python runs the skill's prepare and check scripts.
+            claude -p $prompt --allowedTools "Bash(oasdiff *)" "Bash(python *)" "Bash(python3 *)" "Bash(py *)" "Read" "Grep" "Glob" "Write" "Edit" 2>&1 | Out-File -Encoding utf8 $log
         } else {
             # workspace-write sandbox: it can run oasdiff and write in the isolated folder.
             $prompt | codex exec --skip-git-repo-check --sandbox workspace-write - 2>&1 | Out-File -Encoding utf8 $log
@@ -75,17 +82,29 @@ foreach ($folder in $folders) {
         Pop-Location
     }
 
+    # The prompt asks for <case>\<file>. If the agent saved somewhere else in
+    # the isolated folder, recover the file and record that it was misplaced.
     $out = Join-Path $caseDir $outName
+    $where = "written"
+    if (-not (Test-Path $out)) {
+        $found = Get-ChildItem -Recurse -File -Path $sandbox -Filter $outName |
+            Where-Object { $_.FullName -notmatch '\\\.(claude|agents)\\' } | Select-Object -First 1
+        if ($found) {
+            $out = $found.FullName
+            $where = "written, but saved in the wrong folder ($($found.DirectoryName)); recovered"
+            Add-Content -Encoding utf8 $log "`n[run-evals] The agent saved $outName in $($found.DirectoryName), not in $caseDir. Recovered."
+        }
+    }
     if (Test-Path $out) {
-        Copy-Item $out $folder.FullName
-        $review = Join-Path $caseDir $reviewName
-        if (Test-Path $review) { Copy-Item $review $folder.FullName } else { Write-Host "    no review file" }
+        Copy-Item $out (Join-Path $folder.FullName $outName)
+        $review = Join-Path (Split-Path $out) $reviewName
+        if (Test-Path $review) { Copy-Item $review (Join-Path $folder.FullName $reviewName) } else { Write-Host "    no review file" }
         Remove-Item -Recurse -Force $sandbox
-        Write-Host "    written"
+        Write-Host "    $where"
         continue
     }
     Write-Host "    NO FILE WRITTEN. See $log. The isolated folder is kept at $sandbox."
-    if (Select-String -Path $log -Pattern "usage limit|rate limit|quota|RESOURCE_EXHAUSTED" -Quiet) {
+    if (Select-String -Path $log -Pattern "usage limit|rate limit|hit your .*limit|limit .* resets|quota|RESOURCE_EXHAUSTED" -Quiet) {
         Write-Host "    $Agent is out of quota. Stopping."
         break
     }

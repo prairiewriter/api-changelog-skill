@@ -19,7 +19,7 @@ When oasdiff marks a change as `error`, it's breaking. A `warning` usually belon
 - Say what changed in one sentence, in present tense: "The `limit` query parameter is now required."
 - For breaking changes, add what a client must do, if the specs make it clear: "Send `limit` with every request." If they don't, ask in the review file instead of guessing.
 - Use the field, parameter, and schema names exactly as they appear in the spec.
-- One change per bullet. Group several changes to one endpoint under that endpoint.
+- One change per bullet. Group several changes to one endpoint under that endpoint, within each section: a breaking change and a new optional parameter on the same endpoint go in two sections.
 
 ## Don't
 

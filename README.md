@@ -111,22 +111,27 @@ The skill isn't a good fit in these cases:
 
 ## Get started
 
-Setup consists of installing one command-line tool and copying one folder. The real work is making the style guide match your team's changelog.
+Setup consists of installing oasdiff and Python, and copying one folder. The real work is making the style guide match your team's changelog.
 
 To start using the skill, do the following:
 
-1. Install oasdiff version 1.15.0 or later. On macOS, run `brew install oasdiff`. For Linux and Windows, see [Install oasdiff](docs/workflow.md#install-oasdiff).
+1. Install oasdiff version 1.15.0 or later, and Python 3.8 or later. On macOS, run `brew install oasdiff`. For Linux and Windows, see [Install oasdiff](docs/workflow.md#install-oasdiff).
 2. Copy the `skills/api-changelog/` folder into your project: to `.claude/skills/api-changelog/` for Claude Code, or to `.agents/skills/api-changelog/` for Codex CLI.
-3. In the folder that you copied, edit `references/changelog-style.md` to match your changelog: the sections, how entries are worded, and what counts as breaking.
-4. Ask the agent for a changelog, and name the two versions of your spec:
+3. Check the setup. From your project's root folder, run `python .claude/skills/api-changelog/scripts/changelog_tool.py doctor` (or the `.agents` path for Codex CLI). It says what's missing and how to fix it.
+4. In the folder that you copied, edit `references/changelog-style.md` to match your changelog: the sections, how entries are worded, and what counts as breaking.
+5. Ask the agent for a changelog. Name the two versions of your spec, or a release tag and the spec:
 
    ```text
    Use the api-changelog skill. Write a changelog comparing openapi-base.yaml (base) to openapi.yaml (revision). Save it as changelog-draft.md.
    ```
 
-   The agent saves the changelog as `changelog-draft.md` and the questions as `changelog-draft.review.md`.
-5. Review the draft with the engineers who own the spec before you publish it. For what each reviewer checks, see [Review requirements](docs/workflow.md#review-requirements).
-6. Optional: to publish a standalone web page, render the reviewed changelog with `python .claude/skills/api-changelog/scripts/render_changelog.py changelog-draft.md`. For branding and the checks the script runs, see [Render the changelog](docs/workflow.md#render-the-changelog-optional).
+   ```text
+   Use the api-changelog skill. Write a changelog for openapi.yaml since the v1.4.0 tag. Save it as changelog-draft.md.
+   ```
+
+   The agent runs a script that gets the facts from oasdiff, writes the changelog as `changelog-draft.md` and the questions as `changelog-draft.review.md`, then runs a second script that checks both files: nothing internal in the changelog, and every change oasdiff found is covered. It tells you what the check reported.
+6. Review the draft with the engineers who own the spec before you publish it. For what each reviewer checks, see [Review requirements](docs/workflow.md#review-requirements).
+7. Optional: to publish a standalone web page, render the reviewed changelog with `python .claude/skills/api-changelog/scripts/render_changelog.py changelog-draft.md`. For branding and the checks the script runs, see [Render the changelog](docs/workflow.md#render-the-changelog-optional).
 
 For the full workflow, including installation on macOS, Linux, and Windows, getting the base spec from Git, and reviewing the draft with Engineering, see [Use the skill in a release](docs/workflow.md).
 
@@ -187,6 +192,7 @@ The repository contains the following files and folders:
 | Path | What it is |
 |---|---|
 | `skills/api-changelog/` | The skill: `SKILL.md`, the style guide, the render script, and the stylesheet. |
+| `skills/api-changelog/scripts/changelog_tool.py` | The skill's setup check (`doctor`), and the scripts the agent runs before and after writing (`prepare` and `check`). |
 | `skills/api-changelog/assets/changelog.css` | The stylesheet for the rendered changelog. Edit its variables for your branding. |
 | `docs/workflow.md` | How to use the skill in a release, on macOS, Linux, or Windows. |
 | `docs/working-with-the-agent.md` | Real examples of how I worked with the agent while building the skill. |
@@ -200,6 +206,10 @@ The repository contains the following files and folders:
 | `scripts/score.py` | Checks an agent's changelogs against the answer keys. |
 | `scripts/report.py` | Builds `evals/REPORT.md` from the results. |
 | `scripts/test_render.py` | Tests for the render script. |
+| `scripts/test_tool.py` | Tests for `changelog_tool.py`, including one against the real oasdiff. |
+| `scripts/test_score.py` | Tests for the scoring script. |
+| `scripts/review_packet.py` | Builds a packet for each case that you review by hand. |
+| `.github/workflows/spec-change-alert.yml` | Tells the docs team what changed when a pull request changes the spec. Uses oasdiff, not an agent. |
 
 ## About the test specs
 

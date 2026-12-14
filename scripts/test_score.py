@@ -27,6 +27,19 @@ REVIEW = ("Internal: don't publish. Questions and evidence for changelog-claude.
           "## Evidence\n\n- `GET /payments`: `error [request-parameter-became-required]`\n")
 
 
+class Names(unittest.TestCase):
+    SPEC = "paths:\n  /payments:\n    get:\n      parameters:\n        - name: limit\n          schema: {type: integer, minimum: 1}\n"
+
+    def test_operation_is_checked_by_path(self):
+        self.assertEqual(score.unknown_names("- `GET /payments`: The `limit` parameter.", [self.SPEC]), [])
+
+    def test_invented_name_is_reported(self):
+        self.assertEqual(score.unknown_names("- `GET /payments`: The `pageSize` parameter.", [self.SPEC]), ["pageSize"])
+
+    def test_oasdiff_rule_is_not_a_name(self):
+        self.assertEqual(score.unknown_names("`error [request-parameter-became-required]`", [self.SPEC]), [])
+
+
 class Scoring(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -104,20 +117,65 @@ class Scoring(unittest.TestCase):
         self.write("changelog-claude.review.md", REVIEW.replace("Internal: don't publish.", "Notes."))
         _, cells = self.row()
         self.assertEqual(cells[2], "FAIL")
-        self.assertIn("Internal line", cells[3])
+        self.assertIn("must start with the line", cells[3])
 
     def test_review_without_evidence_fails(self):
         self.write("changelog-claude.md", CHANGELOG)
         self.write("changelog-claude.review.md", REVIEW.split("## Evidence")[0])
         _, cells = self.row()
         self.assertEqual(cells[2], "FAIL")
-        self.assertIn("no Evidence heading", cells[3])
+        self.assertIn('no "Evidence" heading', cells[3])
 
     def test_leak_fails(self):
         self.write("changelog-claude.md", CHANGELOG + "\n## Needs review\n\n- Q\n")
         self.write("changelog-claude.review.md", REVIEW)
         _, cells = self.row()
         self.assertEqual(cells[2], "FAIL")
+
+    def test_unknown_name_is_a_note_not_a_fail(self):
+        self.write("before.yaml", "paths:\n  /payments:\n    get:\n      parameters:\n        - name: limit\n")
+        self.write("after.yaml", "paths:\n  /payments:\n    get:\n      parameters:\n        - name: limit\n          required: true\n")
+        self.write("changelog-claude.md", CHANGELOG + "- `GET /payments`: Use `pageToken` instead.\n")
+        self.write("changelog-claude.review.md", REVIEW)
+        _, cells = self.row()
+        self.assertEqual(cells[2], "pass")
+        self.assertIn("names not in either spec: pageToken", cells[3])
+
+    def with_oasdiff(self, output):
+        saved = (score.tool.find_oasdiff, score.tool.run)
+        score.tool.find_oasdiff = lambda: "oasdiff"
+        score.tool.run = lambda cmd: (0, output, "")
+        self.addCleanup(lambda: setattr(score.tool, "find_oasdiff", saved[0]) or setattr(score.tool, "run", saved[1]))
+        self.write("before.yaml", "paths:\n  /payments:\n    get:\n      parameters:\n        - name: limit\n")
+        self.write("after.yaml", "paths:\n  /payments:\n    get:\n      parameters:\n        - name: limit\n          required: true\n")
+
+    def test_uncovered_change_fails(self):
+        self.with_oasdiff("error   [request-parameter-became-required] at after.yaml\n        in API GET /payments\n"
+                          "info    [endpoint-added] at after.yaml\n        in API POST /refunds\n")
+        self.write("changelog-claude.md", CHANGELOG)
+        self.write("changelog-claude.review.md", REVIEW)
+        _, cells = self.row()
+        self.assertEqual(cells[2], "FAIL")
+        self.assertIn("not covered: POST /refunds (endpoint-added)", cells[3])
+
+    def test_covered_changes_pass(self):
+        self.with_oasdiff("error   [request-parameter-became-required] at after.yaml\n        in API GET /payments\n")
+        self.write("changelog-claude.md", CHANGELOG)
+        self.write("changelog-claude.review.md", REVIEW)
+        _, cells = self.row()
+        self.assertEqual(cells[2], "pass")
+
+    def test_several_changes_case(self):
+        parts = [dict(ANSWER), {"title": "Endpoint added", "must_mention": ["/refunds"], "expect": "new"}]
+        (score.ANSWERS / f"{CASE}.json").write_text(json.dumps({"case": CASE, "title": "Several", "expect": "multi", "parts": parts}), encoding="utf-8")
+        self.write("changelog-claude.md", CHANGELOG + "\n## New\n\n- `POST /refunds`: New endpoint.\n")
+        self.write("changelog-claude.review.md", REVIEW)
+        _, cells = self.row()
+        self.assertEqual(cells[2], "pass")
+        self.write("changelog-claude.md", CHANGELOG.replace("## Breaking changes", "## Changed") + "\n## New\n\n- `POST /refunds`: New endpoint.\n")
+        _, cells = self.row()
+        self.assertEqual(cells[2], "FAIL")
+        self.assertIn("Optional query parameter made required: not under Breaking changes", cells[3])
 
     def test_missing_review_file_fails(self):
         self.write("changelog-claude.md", CHANGELOG)

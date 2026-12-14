@@ -12,3 +12,6 @@ evals/results/**/*.error.txt
 # Local copy of the skill, for running the agent from the repository root
 /.claude/
 /.agents/
+# Review packets: they contain lines from the specs, which aren't redistributed
+evals/review/
+evals/results/**/run.txt

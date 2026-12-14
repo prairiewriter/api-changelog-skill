@@ -17,7 +17,11 @@ The checks are deliberately simple. They don't judge the writing. They test:
 - whether the agent ran but wrote no changelog (a fail, not "not run")
 - whether the agent saved its files in the wrong folder (recorded by
   run-evals.ps1 in the case's log; a note, not a fail)
-- whether each file is UTF-8 (a note, not a fail) Read every
+- whether each file is UTF-8 (a note, not a fail)
+- the skill's own check (changelog_tool.py): every change oasdiff finds is in
+  the changelog or the review file (a fail if not), and every name in code
+  format exists in the specs (a note, not a fail). Needs oasdiff on the PATH.
+- for the several-changes case, whether each change is in the right section Read every
 changelog yourself and fill in the Writer review column: does the changelog
 match the specs? Reviews are kept when you run the script again.
 """
@@ -29,6 +33,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "skills" / "api-changelog" / "scripts"))
+import changelog_tool as tool  # noqa: E402
 WORK = ROOT / "evals" / "work"
 ANSWERS = ROOT / "evals" / "answers"
 
@@ -61,31 +67,38 @@ def sections(markdown):
     return found
 
 
-def read(path):
-    """Return (text, is_utf8). Falls back to Windows-1252, which some agents
-    write on Windows, so a file in the wrong encoding is reported, not fatal."""
-    data = path.read_bytes()
-    try:
-        return data.decode("utf-8-sig"), True
-    except UnicodeDecodeError:
-        return data.decode("cp1252", errors="replace"), False
-
-
-def review_problems(text):
-    """Format problems in a review file. See the style guide's Review file section."""
-    problems = []
-    lines = text.lstrip().splitlines()
-    if not lines or not lines[0].startswith("Internal"):
-        problems.append("review file doesn't start with the Internal line")
-    headings = [l.lower() for l in lines if re.match(r"^#{1,6}\s", l)]
-    if not any("question" in h for h in headings):
-        problems.append("review file has no Questions heading")
-    if not any("evidence" in h for h in headings):
-        problems.append("review file has no Evidence heading")
-    return problems
+read = tool.read
+review_problems = tool.review_format_problems
+names = tool.names
+unknown_names = tool.unknown_names
 
 
 MISPLACED = "[run-evals] The agent saved"
+
+def coverage_notes(changelog, review, before, after):
+    """The skill's own coverage and name checks, as short notes.
+
+    Returns (failures, warnings), or None if oasdiff isn't available.
+    Format, encoding, and leak problems are checked separately above.
+    """
+    exe = tool.find_oasdiff()
+    if not exe or not (before.exists() and after.exists()):
+        return None
+    code, out, _ = tool.run([exe, "changelog", str(before), str(after), "--format", "text"])
+    if code != 0:
+        return ["oasdiff failed on the case's specs"], []
+    failures, warnings = tool.verify(changelog, review, before, after, tool.parse_changes(out))
+    failed = [f for f in failures if "neither file mentions" in f or "No API changes found" in f]
+    warned = []
+    only_review = [w.split(" (")[0] for w in warnings if "only in the review file" in w]
+    if only_review:
+        warned.append("only in the review file: " + ", ".join(only_review[:3]))
+    return [shorten(f) for f in failed], warned
+
+
+def shorten(failure):
+    m = re.search(r"\[([a-z0-9-]+)\] on (\S+ \S+),", failure)
+    return f"not covered: {m.group(2)} ({m.group(1)})" if m else "changelog must say there are no API changes"
 
 
 def has_items(text):
@@ -98,6 +111,20 @@ def mentioned(text, terms):
 
 
 def check(answer, markdown):
+    if answer["expect"] == "multi":
+        ok, notes = True, []
+        for part in answer["parts"]:
+            part_ok, part_notes = check(part, markdown)
+            ok &= part_ok
+            notes += [f"{part['title']}: {n}" for n in part_notes if not n.startswith(("internal", "changelog mentions"))]
+        if "review" in sections(markdown) or LEAK.search(markdown):
+            ok = False
+            notes.append("internal notes in the changelog")
+        return ok, notes
+    return check_one(answer, markdown)
+
+
+def check_one(answer, markdown):
     secs = sections(markdown)
     terms = answer["must_mention"]
     expect = answer["expect"]
@@ -222,6 +249,21 @@ def main(agent):
         text, utf8 = read(result)
         ok, check_notes = check(answer, text)
         notes += check_notes
+        before, after = WORK / case / "before.yaml", WORK / case / "after.yaml"
+        specs = [read(f)[0] for f in (before, after) if f.exists()]
+        if specs:
+            unknown = unknown_names(text, specs)
+            if unknown:
+                notes.append("names not in either spec: " + ", ".join(unknown[:5]) + (" …" if len(unknown) > 5 else ""))
+        coverage = coverage_notes(result, review, before, after)
+        if coverage is None:
+            notes.append("coverage not checked: oasdiff not found")
+        else:
+            failed, warned = coverage
+            if failed:
+                ok = False
+                notes += failed
+            notes += warned
         if not utf8:
             not_utf8 += 1
             notes.append("changelog isn't UTF-8")

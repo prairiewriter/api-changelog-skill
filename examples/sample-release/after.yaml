@@ -77,26 +77,6 @@ paths:
                 $ref: "#/components/schemas/Payment"
         "404":
           description: Payment not found.
-  /payments/{paymentId}/capture:
-    post:
-      operationId: capturePayment
-      summary: Capture a payment
-      description: Captures a payment that was authorized earlier.
-      parameters:
-        - name: paymentId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          description: The captured payment.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Payment"
-        "404":
-          description: Payment not found.
   /payments/{paymentId}/refunds:
     post:
       operationId: createPaymentRefund

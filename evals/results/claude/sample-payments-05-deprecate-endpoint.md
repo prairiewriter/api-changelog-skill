@@ -1,3 +1,3 @@
 ## Deprecated
 
-- `GET /payments`: This endpoint is now deprecated.
+- `GET /payments`: This endpoint is deprecated.

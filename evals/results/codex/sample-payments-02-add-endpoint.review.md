@@ -2,8 +2,7 @@
 
 ## Questions for Engineering
 
-- [ ] Q1. `GET /eval-added/status`: The path includes `eval`, which may indicate an evaluation or internal endpoint. Should this endpoint appear in the public changelog?
-- [ ] Q2. `GET /eval-added/status`: The `200` response has no content or schema specified. Is an empty response intentional, or should the spec describe a response body?
+- [ ] Q1. `GET /eval-added/status`: The path contains `eval-added`, which looks evaluation-specific. Should this endpoint be included in the public changelog?
 
 ## Evidence
 

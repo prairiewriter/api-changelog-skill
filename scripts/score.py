@@ -88,11 +88,11 @@ def coverage_notes(changelog, review, before, after):
     if code != 0:
         return ["oasdiff failed on the case's specs"], []
     failures, warnings = tool.verify(changelog, review, before, after, tool.parse_changes(out))
-    failed = [f for f in failures if "neither file mentions" in f or "No API changes found" in f]
+    failed = [f for f in failures if "no changelog entry and no review question" in f or "No API changes found" in f]
     warned = []
-    only_review = [w.split(" (")[0] for w in warnings if "only in the review file" in w]
+    only_review = [w.split(" (")[0] for w in warnings if "only a question" in w]
     if only_review:
-        warned.append("only in the review file: " + ", ".join(only_review[:3]))
+        warned.append("only a review question: " + ", ".join(only_review[:3]))
     return [shorten(f) for f in failed], warned
 
 

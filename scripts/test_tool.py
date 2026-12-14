@@ -9,6 +9,8 @@ cases are built (in CI, and after scripts/setup.ps1).
 """
 
 import contextlib
+import os
+import subprocess
 import io
 import json
 import shutil
@@ -84,7 +86,11 @@ class Workflow(unittest.TestCase):
         tool.find_oasdiff = lambda: "oasdiff"
         self.output = RECORDED
 
+        real_run = self.saved[1]
+
         def fake_run(cmd):
+            if cmd[0] == "git":
+                return real_run(cmd)  # --base-ref tests use a real temporary repository
             if cmd[1] == "--version":
                 return 0, "oasdiff version 1.35.0\n", ""
             return 0, self.output, ""
@@ -126,7 +132,7 @@ class Workflow(unittest.TestCase):
         self.write(changelog="## New\n\n- `GET /other`: New endpoint.\n", review=REVIEW.replace("/accounts/tokenize", "/other"))
         code, out = self.check()
         self.assertEqual(code, 1)
-        self.assertIn("neither file mentions /accounts/tokenize", out)
+        self.assertIn("no changelog entry and no review question names /accounts/tokenize", out)
 
     def test_missing_changelog_fails(self):
         self.prepare()
@@ -180,6 +186,80 @@ class Workflow(unittest.TestCase):
         code, out = self.check()
         self.assertEqual(code, 2)
         self.assertIn("Run prepare again", out)
+
+    def test_mention_only_in_evidence_fails(self):
+        self.prepare()
+        self.write(changelog="## New\n\n- `GET /other`: New endpoint.\n",
+                   review=REVIEW.replace("- [ ] Q1. `POST /accounts/tokenize`: When does this take effect?", "No open questions."))
+        code, out = self.check()
+        self.assertEqual(code, 1)  # the Evidence section doesn't count as coverage
+        self.assertIn("no changelog entry", out)
+
+    def test_longer_path_doesnt_count(self):
+        self.prepare()
+        self.write(changelog="## Breaking changes\n\n- `POST /accounts/tokenize/batch`: Removed.\n",
+                   review="Internal: don't publish.\n\n## Questions for Engineering\n\nNo open questions.\n\n## Evidence\n\n- x\n")
+        code, out = self.check()
+        self.assertEqual(code, 1)
+        self.assertIn("names /accounts/tokenize", out)
+
+    def test_question_only_warns_but_passes(self):
+        self.prepare()
+        self.write(changelog="## New\n\n- `GET /other`: New endpoint.\n")
+        code, out = self.check()
+        self.assertEqual(code, 0, out)
+        self.assertIn("only a question in the review file", out)
+
+    def test_nested_affected_endpoints_count(self):
+        self.prepare()
+        self.write(changelog="## Breaking changes\n\n- `Account` schema: The `verifyAccount` field changed. Affects:\n  - `POST /accounts/tokenize`\n")
+        code, out = self.check()
+        self.assertEqual(code, 0, out)
+
+    def git(self, *args):
+        subprocess.run(["git", *args], cwd=self.repo, check=True, capture_output=True)
+
+    def make_repo(self):
+        self.repo = self.d / "repo"
+        (self.repo / "api").mkdir(parents=True)
+        self.git("init", "-q")
+        self.git("config", "user.email", "test@example.com")
+        self.git("config", "user.name", "Test")
+        spec = self.repo / "api" / "openapi.yaml"
+        spec.write_text(BEFORE, encoding="utf-8")
+        self.git("add", ".")
+        self.git("commit", "-qm", "v1")
+        self.git("tag", "v1.0.0")
+        spec.write_text(AFTER, encoding="utf-8")
+        return spec
+
+    @unittest.skipUnless(shutil.which("git"), "needs git")
+    def test_base_ref_gets_the_base_from_git(self):
+        spec = self.make_repo()
+        revisions = [str(spec)]
+        try:
+            revisions.append(os.path.relpath(spec))  # a relative path too, unless it's on another drive
+        except ValueError:
+            pass
+        for revision in revisions:
+            code, out = quiet(tool.main, ["prepare", "--base-ref", "v1.0.0", revision, "--changelog", str(self.changelog)])
+            self.assertEqual(code, 0, out)
+            base = self.changelog.with_name("changelog.base.yaml")
+            self.assertEqual(base.read_text(encoding="utf-8"), BEFORE)
+            facts = json.loads(tool.facts_path(self.changelog).read_text(encoding="utf-8"))
+            self.assertEqual(Path(facts["base"]), base.resolve())
+
+    @unittest.skipUnless(shutil.which("git"), "needs git")
+    def test_base_ref_unknown_tag_fails(self):
+        spec = self.make_repo()
+        code, out = quiet(tool.main, ["prepare", "--base-ref", "v9.9.9", str(spec), "--changelog", str(self.changelog)])
+        self.assertEqual(code, 2)
+        self.assertIn("couldn't get api/openapi.yaml at v9.9.9", out)
+
+    def test_base_ref_outside_git_fails(self):
+        code, out = quiet(tool.main, ["prepare", "--base-ref", "v1.0.0", str(self.d / "after.yaml"), "--changelog", str(self.changelog)])
+        self.assertEqual(code, 2)
+        self.assertIn("isn't in a git repository", out)
 
     def test_swagger2_is_refused(self):
         (self.d / "before.yaml").write_text('swagger: "2.0"\n', encoding="utf-8")

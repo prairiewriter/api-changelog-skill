@@ -70,8 +70,13 @@ foreach ($folder in $folders) {
     $ErrorActionPreference = "Continue"
     try {
         if ($Agent -eq "claude") {
-            # Python runs the skill's prepare and check scripts.
-            claude -p $prompt --allowedTools "Bash(oasdiff *)" "Bash(python *)" "Bash(python3 *)" "Bash(py *)" "Read" "Grep" "Glob" "Write" "Edit" 2>&1 | Out-File -Encoding utf8 $log
+            # Python is allowed only for the skill's own script, by its exact
+            # path: "Bash(python *)" would let the agent run any Python code.
+            $tool = ".claude/skills/api-changelog/scripts/changelog_tool.py"
+            # stream-json with --verbose records every step, including each
+            # command and its output, so the log shows whether the agent ran
+            # prepare and check, not just what it said at the end.
+            claude -p $prompt --output-format stream-json --verbose --allowedTools "Bash(oasdiff *)" "Bash(python $tool *)" "Bash(python3 $tool *)" "Bash(py $tool *)" "Read" "Grep" "Glob" "Write" "Edit" 2>&1 | Out-File -Encoding utf8 $log
         } else {
             # workspace-write sandbox: it can run oasdiff and write in the isolated folder.
             $prompt | codex exec --skip-git-repo-check --sandbox workspace-write - 2>&1 | Out-File -Encoding utf8 $log

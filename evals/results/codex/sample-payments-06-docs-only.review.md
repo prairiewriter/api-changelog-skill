@@ -6,4 +6,5 @@ No open questions.
 
 ## Evidence
 
-- No changelog entries. `oasdiff breaking` reported no breaking changes and `oasdiff changelog` reported no changes. `oasdiff diff` reported only a description change on `GET /payments` (from empty to “Updated wording for the eval.”), which is documentation-only and excluded from the changelog.
+- No API changes reported by `oasdiff changelog` or `oasdiff breaking` (oasdiff 1.35.0).
+- `GET /payments`: `oasdiff diff` reports only a description change, which is documentation-only and excluded under the changelog instructions.

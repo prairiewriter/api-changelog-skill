@@ -30,11 +30,11 @@ The goal is a changelog with nothing the specs don't support, and a review file 
 
 1. **Find the two specs.** You need a base (old) file and a revision (new) file. For a multi-file spec, use each version's root file; oasdiff follows `$ref`s. If the user gives a release tag or commit instead of a base file, use `--base-ref` in step 2. If either spec is missing, stop and ask.
 
-2. **Run prepare.** Stay in the user's working folder, so their paths still work, and run the script in this skill's `scripts` folder by its full path:
+2. **Run prepare.** Stay in the user's working folder, so their paths still work. Run the script in this skill's `scripts` folder by its path relative to that folder, with forward slashes, for example `.claude/skills/api-changelog/scripts/changelog_tool.py`. Users often allow only that exact command, so don't change its form: no `cd`, no other options to Python, and nothing chained to it with `&&` or `;`.
 
    ```
-   python <this skill's folder>/scripts/changelog_tool.py prepare <base> <revision> --changelog <changelog path>
-   python <this skill's folder>/scripts/changelog_tool.py prepare --base-ref <tag> <revision> --changelog <changelog path>
+   python <skill path>/scripts/changelog_tool.py prepare <base> <revision> --changelog <changelog path>
+   python <skill path>/scripts/changelog_tool.py prepare --base-ref <tag> <revision> --changelog <changelog path>
    ```
 
    Use the path the user asked for, or `changelog-draft.md`. On some systems the command is `python3` or `py`. The script checks oasdiff and its version, refuses Swagger 2.0 specs, runs `oasdiff changelog` and `oasdiff breaking` with `--format text`, and saves the facts next to the changelog. It prints oasdiff's output and the exact paths to write. Work from that output.
@@ -54,7 +54,7 @@ The goal is a changelog with nothing the specs don't support, and a review file 
 7. **Run check, and fix what it reports.**
 
    ```
-   python <this skill's folder>/scripts/changelog_tool.py check <changelog path>
+   python <skill path>/scripts/changelog_tool.py check <changelog path>
    ```
 
    It checks that both files exist where they should, are UTF-8, and have the right format; that nothing internal is in the changelog; that every change oasdiff found is in the changelog or the review file; and that every name in code format exists in the specs. Fix every FAIL and run check again, until it passes. Read each WARNING and fix it if it's right. Then tell the user what check reported.

@@ -1,10 +1,9 @@
-﻿Internal: don't publish. Questions and evidence for changelog-codex.md.
+Internal: don't publish. Questions and evidence for changelog-codex.md.
 
 ## Questions for Engineering
 
-- [ ] Q1. API version: The revision keeps the API version at `1.0.0` despite a breaking change. Is that intentional, or should the version be updated?
+- [ ] Q1. `POST /accounts/tokenize`: The parameter description says the default value is `false`, but the parameter is now required. Should clients send `verifyAccount=false` when they do not want account verification? Does this parameter's required status imply a behavior change beyond requiring an explicit value?
 
 ## Evidence
 
 - `POST /accounts/tokenize`: `error [request-parameter-became-required]`
-- API version: `info [api-version-not-bumped]`

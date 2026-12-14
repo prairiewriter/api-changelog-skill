@@ -2,15 +2,12 @@ Internal: don't publish. Questions and evidence for changelog-claude.md.
 
 ## Questions for Engineering
 
-- [ ] Q1. `Payment` schema: The spec gives no reason for removing `createdAt` and names no replacement field. Is there another field or endpoint clients should use to get a payment's creation time? If so, the changelog entry should name it.
-- [ ] Q2. `Payment` schema: Does the server stop returning `createdAt` in these responses as of this release, or does it keep sending it for a transition period? The spec only shows that the field is removed from the schema.
+- [ ] Q1. `Payment` schema: The spec gives no reason for removing `createdAt` (string, `date-time`), and names no replacement field. Is there a replacement clients should use to get a payment's creation time, or is that information no longer available?
+- [ ] Q2. `Payment` schema: Does the server stop returning `createdAt` at the same time this spec is published, or is there a transition period clients should know about?
 
 ## Evidence
 
-- `Payment` schema, `createdAt` removed (`before.yaml` line 151; absent in `after.yaml`). oasdiff reported it once per affected operation:
-  - `GET /payments`: `info [response-optional-property-removed]`, "removed the optional property `items/createdAt` from the response with the `200` status"
-  - `POST /payments`: `info [response-optional-property-removed]`, "removed the optional property `createdAt` from the response with the `201` status"
-  - `GET /payments/{paymentId}`: `info [response-optional-property-removed]`, "removed the optional property `createdAt` from the response with the `200` status"
-- Classification: oasdiff rates this `info`, and `oasdiff breaking` reported "No breaking changes to report". Listed under Breaking changes because the style guide counts removed response fields as breaking: clients that read `createdAt` will no longer find it in the schema.
-- Combined the three oasdiff items into one entry because all three come from the same change to the shared `Payment` schema, which each of the three operations references.
-- No other changes reported by oasdiff. No `x-internal`, beta, or deprecation markers found in either spec.
+- `Payment` schema, `GET /payments`: `info [response-optional-property-removed]` (removed the optional property `items/createdAt` from the response with the `200` status)
+- `Payment` schema, `POST /payments`: `info [response-optional-property-removed]` (removed the optional property `createdAt` from the response with the `201` status)
+- `Payment` schema, `GET /payments/{paymentId}`: `info [response-optional-property-removed]` (removed the optional property `createdAt` from the response with the `200` status)
+- Confirmed in the specs: `createdAt` is in `components/schemas/Payment` in before.yaml (lines 151–153) and absent in after.yaml; all three operations reference `Payment`. Listed as breaking, not info, because the style guide counts removed response fields as breaking: clients that read `createdAt` will no longer find it in the schema.

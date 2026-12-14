@@ -143,21 +143,36 @@ If your spec is in Git, you can skip saving the base spec and name the release t
 Use the api-changelog skill. Write a changelog for openapi.yaml since the v1.4.0 tag. Save it as changelog-draft.md.
 ```
 
-The agent might ask for permission to run Python (for the skill's scripts), to run oasdiff, and to save the files. Allow those. If it asks to read files that aren't related to the spec, deny the request.
+The agent might ask for permission to run the skill's script, to run oasdiff, and to save the files. Allow those. If it asks to run any other Python, or to read files that aren't related to the spec, deny the request.
+
+To skip those prompts safely, allow only the skill's script, by its exact path, and oasdiff. For Claude Code, add these rules to your project's `.claude/settings.json`:
+
+```json
+{
+  "permissions": {
+    "allow": [
+      "Bash(python .claude/skills/api-changelog/scripts/changelog_tool.py *)",
+      "Bash(oasdiff *)"
+    ]
+  }
+}
+```
+
+Don't allow `Bash(python *)`. That lets the agent run any Python code, and a spec is outside content that could try to make it do so. If your system runs Python as `python3` or `py`, add the same rule with that command.
 
 To draft the changelog without an interactive session in Claude Code, run this command:
 
 ```sh
-claude -p "Use the api-changelog skill. Write a changelog comparing openapi-base.yaml (base) to openapi.yaml (revision). Save it as changelog-draft.md." --allowedTools "Bash(oasdiff *)" "Bash(python *)" "Read" "Grep" "Glob" "Write" "Edit"
+claude -p "Use the api-changelog skill. Write a changelog comparing openapi-base.yaml (base) to openapi.yaml (revision). Save it as changelog-draft.md." --allowedTools "Bash(oasdiff *)" "Bash(python .claude/skills/api-changelog/scripts/changelog_tool.py *)" "Read" "Grep" "Glob" "Write" "Edit"
 ```
 
-On some systems the Python command is `python3` or `py`. Allow the one that your system uses.
+On some systems the Python command is `python3` or `py`. Use the one that your system uses in the rule.
 
 The skill does the following:
 
 1. Runs `scripts/changelog_tool.py prepare`, which runs oasdiff, stops on any error, and saves the facts in `changelog-draft.facts.json`.
 2. Writes the changelog and the review file.
-3. Runs `scripts/changelog_tool.py check`, and fixes what it reports. The check confirms that both files exist and are UTF-8, that the review file has the right format, that nothing internal is in the changelog, that every change oasdiff found is in the changelog or the review file, and that every name in code format exists in the specs.
+3. Runs `scripts/changelog_tool.py check`, and fixes what it reports. The check confirms that both files exist and are UTF-8, that the review file has the right format, that nothing internal is in the changelog, and that every name in code format exists in the specs. It also confirms that every change oasdiff found has an entry in a changelog section that names its endpoint, or a question in the review file. A mention elsewhere, such as in the review file's evidence, doesn't count.
 
 The agent then tells you what the check reported. You can run the check yourself at any time:
 

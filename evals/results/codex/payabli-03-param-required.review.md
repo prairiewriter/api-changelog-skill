@@ -2,8 +2,7 @@
 
 ## Questions for Engineering
 
-- [ ] Q1. `POST /Bill/approval/{idBill}`: The revision marks `autocreateUser` as required while retaining its `default: false`. Should clients explicitly send `false` when they do not want automatic user creation?
-- [ ] Q2. API version: `oasdiff` reports a breaking change while the API version remains `1.0.0`. Is that version intentional for this revision, or should the release be associated with a different version?
+- [ ] Q1. API version: oasdiff reports a breaking change while the spec remains at `1.0.0`. Is a version update planned?
 
 ## Evidence
 

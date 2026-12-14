@@ -41,6 +41,9 @@ CODE_SPAN = re.compile(r"`([^`\n]+)`")
 OPERATION = re.compile(r"^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|TRACE)\s+(\S+)$")
 RULE = re.compile(r"^(error|warning|info) \[[a-z0-9-]+\]$")
 NO_CHANGES = "no api changes found"
+ENTRY_SECTIONS = ("breaking", "new", "added", "changed", "deprecat", "fixed")
+HEADING = re.compile(r"^#{1,6}\s+(.*)")
+ITEM = re.compile(r"^(\s*)(?:[-*+]|\d+[.)])\s+(.*)")
 
 
 # --- helpers ----------------------------------------------------------------
@@ -127,6 +130,39 @@ def unknown_names(text, specs):
     return [n for n in names(text) if not any(n in s for s in specs)]
 
 
+def path_pattern(path):
+    """Match a path as a whole, so /refunds doesn't match /payments/{id}/refunds."""
+    return re.compile(r"(?<![\w/{}.-])" + re.escape(path) + r"(?![\w/{}.-])")
+
+
+def section_items(text, keep):
+    """Top-level list items, with their nested lines, under headings for which keep(title) is true."""
+    items, current, in_section = [], None, False
+    for line in text.splitlines():
+        h = HEADING.match(line)
+        if h:
+            in_section = keep(h.group(1).lower())
+            current = None
+            continue
+        if not in_section:
+            continue
+        m = ITEM.match(line)
+        if m and not m.group(1):
+            current = [m.group(2)]
+            items.append(current)
+        elif current is not None and line.strip():
+            current.append(line.strip())
+    return [" ".join(i) for i in items]
+
+
+def entries(changelog_text):
+    return section_items(changelog_text, lambda title: any(k in title for k in ENTRY_SECTIONS))
+
+
+def questions(review_text):
+    return section_items(review_text, lambda title: "question" in title)
+
+
 def review_format_problems(text):
     problems = []
     lines = text.lstrip().splitlines()
@@ -168,14 +204,16 @@ def verify(changelog, review, base, revision, changes):
     if not api_changes:
         if NO_CHANGES not in text.lower():
             failures.append('oasdiff found no API changes, so the changelog must say "No API changes found between these versions."')
+    changelog_entries, review_questions = entries(text), questions(rtext)
     for c in api_changes:
         label = f"{c['method']} {c['path']}"
-        if c["path"] in text:
+        pattern = path_pattern(c["path"])
+        if any(pattern.search(e) for e in changelog_entries):
             continue
-        if c["path"] in rtext:
-            warnings.append(f"{label} ({c['id']}) is only in the review file, not the changelog. Fine if it's a question; otherwise add an entry.")
+        if any(pattern.search(q) for q in review_questions):
+            warnings.append(f"{label} ({c['id']}) is only a question in the review file, not a changelog entry. Add the entry once Engineering answers.")
         else:
-            failures.append(f"oasdiff reported {c['level']} [{c['id']}] on {label}, but neither file mentions {c['path']}.")
+            failures.append(f"oasdiff reported {c['level']} [{c['id']}] on {label}, but no changelog entry and no review question names {c['path']}.")
 
     specs = [read(p)[0] for p in (base, revision) if p and Path(p).is_file()]
     if specs:
@@ -232,8 +270,20 @@ def cmd_prepare(args):
         if args.base:
             print("Give either BASE or --base-ref, not both.", file=sys.stderr)
             return 2
-        spec_in_git = revision.as_posix()
-        code, out, err = run(["git", "show", f"{args.base_ref}:{spec_in_git}"])
+        if not revision.is_file():
+            print(f"Spec not found: {revision}", file=sys.stderr)
+            return 2
+        code, top, err = run(["git", "-C", str(revision.resolve().parent), "rev-parse", "--show-toplevel"])
+        if code != 0:
+            print(f"{revision} isn't in a git repository, so --base-ref can't be used. Give the base spec file instead.", file=sys.stderr)
+            return 2
+        top = Path(top.strip())
+        try:
+            spec_in_git = revision.resolve().relative_to(top.resolve()).as_posix()
+        except ValueError:
+            print(f"{revision} isn't inside the repository at {top}.", file=sys.stderr)
+            return 2
+        code, out, err = run(["git", "-C", str(top), "show", f"{args.base_ref}:{spec_in_git}"])
         if code != 0:
             print(f"git couldn't get {spec_in_git} at {args.base_ref}: {err.strip()}", file=sys.stderr)
             return 2
@@ -286,7 +336,9 @@ def cmd_prepare(args):
           f"{sum(c['level'] == 'info' for c in api)} info).")
     print(f"Write the changelog to: {changelog.resolve()}")
     print(f"Write the review file to: {review_path(changelog).resolve()}")
-    print(f"Then run: python {Path(__file__).as_posix()} check {changelog.as_posix()}\n")
+    # Repeat the script path exactly as it was typed, so the command still
+    # matches a permission rule written for that path.
+    print(f"Then run: python {sys.argv[0].replace(chr(92), '/')} check {changelog.as_posix()}\n")
     print("oasdiff changelog:\n" + changelog_out.strip())
     print("\noasdiff breaking:\n" + (breaking_out.strip() or "(none)"))
     return 0

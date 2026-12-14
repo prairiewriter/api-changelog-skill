@@ -1,3 +1,3 @@
-﻿## Breaking changes
+## Breaking changes
 
-- `GET /v2/templates/{uuid}/versions/{versionUuid}`: This endpoint has been removed.
+- `GET /v2/templates/{uuid}/versions/{versionUuid}`: This endpoint is removed.

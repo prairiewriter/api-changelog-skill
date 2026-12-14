@@ -2,10 +2,9 @@ Internal: don't publish. Questions and evidence for changelog-claude.md.
 
 ## Questions for Engineering
 
-- [ ] Q1. `GET /countries`: The parameter name `evalSortOrder` starts with "eval", which could mean it's for internal evaluation or testing. Is this parameter meant for public clients, and should it be in the public changelog? If it's public, is `evalSortOrder` the final name?
-- [ ] Q2. `GET /countries`: The spec describes `evalSortOrder` only as "Sort order for the results." Which field are the results sorted by (for example, country code or country name)?
-- [ ] Q3. `GET /countries`: The spec gives no default for `evalSortOrder`. What order are results returned in when the parameter is omitted?
+- [ ] Q1. `GET /countries`: The spec gives no default for `evalSortOrder` and doesn't say which field the results are sorted by. What is the default order when the parameter is omitted, and what is the sort key?
+- [ ] Q2. `GET /countries`: The parameter name starts with "eval", which may mean it's for evaluation or testing. Is `evalSortOrder` intended for public use, and should it be in the public changelog?
 
 ## Evidence
 
-- `GET /countries` (`evalSortOrder`): `info [new-optional-request-parameter]`. Confirmed in both specs: absent from `before.yaml`; present in `after.yaml` at lines 317–325 as `in: query`, `required: false`, `type: string`, `enum: [asc, desc]`. `oasdiff breaking` reported: "No breaking changes to report, but the specs are different."
+- `GET /countries`: `info [new-optional-request-parameter]` — "added the new optional `query` request parameter `evalSortOrder`". Confirmed in after.yaml (lines 317–325: `in: query`, `required: false`, `type: string`, `enum: [asc, desc]`); not present in before.yaml.

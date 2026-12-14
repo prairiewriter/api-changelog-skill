@@ -2,12 +2,12 @@ Internal: don't publish. Questions and evidence for changelog-claude.md.
 
 ## Questions for Engineering
 
-- [ ] Q1. `POST /refunds`: The revised spec gives no replacement for creating a refund, and no other endpoint in it creates refunds. How should clients refund a payment now? If there's no replacement, should the changelog say so?
-- [ ] Q2. `POST /refunds`: The endpoint was removed without first being marked `deprecated`. Is the removal effective as soon as this version is released, or is there a date clients should be told about?
-- [ ] Q3. API version: `info.version` is `1.0.0` in both specs despite a breaking change. Will the version be bumped for this release, and should the changelog carry a version number?
-- [ ] Q4. `RefundRequest` schema: It's still defined in the revised spec under `components/schemas`, but no operation references it now. Should it be removed from the spec, or is it kept on purpose?
+- [ ] Q1. `POST /refunds`: The revised spec names no replacement for creating refunds, and no other endpoint in it creates a refund. How should clients create refunds now, or is refund creation no longer supported through the API?
+- [ ] Q2. `POST /refunds`: The endpoint is removed without first being marked `deprecated`. When does the removal take effect, and should the changelog give clients a date or migration window?
+- [ ] Q3. `info.version`: The spec version is still `1.0.0` in both files, although this release contains a breaking change. Will the version be bumped, and should the changelog state a version?
+- [ ] Q4. `RefundRequest` schema: It is still defined in the revised spec but no operation references it any more. Is that intended, or should it be removed?
 
 ## Evidence
 
-- `POST /refunds`: `error [api-removed-without-deprecation]` (reported by both `oasdiff breaking` and `oasdiff changelog`). Confirmed in the specs: `before.yaml` defines `post` (`operationId: createRefund`) under `/refunds`, with no `deprecated` flag; `after.yaml` has only `get` (`listRefunds`) under `/refunds`. `GET /refunds` is unchanged.
-- Not in changelog: `info [api-version-not-bumped]` ("a breaking change was detected but the version is still `1.0.0`"). This concerns spec metadata, not client-facing API behavior; raised as Q3 instead.
+- `POST /refunds`: `error [api-removed-without-deprecation]` (reported by both `oasdiff changelog` and `oasdiff breaking`). Confirmed: `post` under `/refunds` (operationId `createRefund`) is present in before.yaml and absent in after.yaml. `GET /refunds` is unchanged.
+- `info`: `info [api-version-not-bumped]`. Not a client-facing change, so not in the changelog; raised as Q3.

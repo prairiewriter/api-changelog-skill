@@ -47,8 +47,20 @@ foreach ($agent in "claude", "codex") {
     $log = Join-Path $root "evals\results\$agent\run.txt"
     $stopped = Select-String -Path $log -Pattern "out of quota" -Quiet
     $summary = Select-String -Path $log -Pattern "^Automatic checks passed|^Saved in the wrong folder" | ForEach-Object { $_.Line }
+    # Evidence from the session logs, not the agent's own report: did the
+    # agent run prepare, and did the skill's check pass in its own run?
+    $logs = Get-ChildItem "evals\results\$agent\*.log"
+    # "Write the changelog to:" is printed only when prepare runs. SKILL.md
+    # mentions "changelog_tool.py prepare", so matching that would count a
+    # run where the agent only read the instructions.
+    $prepared = ($logs | Select-String -CaseSensitive -Pattern 'Write the changelog to: [^{]' -List | Measure-Object).Count
+    # The patterns skip the script's own source code ("PASS: {changelog}",
+    # "FAIL: " + f), in case an agent opened the script file.
+    $passed = ($logs | Select-String -CaseSensitive -Pattern 'PASS: [^{]' -List | Measure-Object).Count
+    $caught = ($logs | Select-String -CaseSensitive -Pattern 'FAIL: [^"\\]' -List | Measure-Object).Count
     Write-Host "`n$agent"
     $summary | ForEach-Object { Write-Host "  $_" }
+    Write-Host "  Session logs ($($logs.Count)): ran prepare in $prepared; the check passed in $passed; the check found a problem, at least once, in $caught."
     if ($stopped) { Write-Host "  Stopped: out of quota. Run .\scripts\run-all.ps1 -Resume after it resets." }
 }
 

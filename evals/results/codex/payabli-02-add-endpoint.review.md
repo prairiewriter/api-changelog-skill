@@ -2,7 +2,7 @@
 
 ## Questions for Engineering
 
-- [ ] Q1. `GET /eval-added/status`: The path contains `eval`. Is this endpoint intended for public use and should it appear in the public changelog?
+- [ ] Q1. `GET /eval-added/status`: The path contains `eval-added`, which may indicate an evaluation or internal endpoint. Should this endpoint be included in the public changelog?
 
 ## Evidence
 

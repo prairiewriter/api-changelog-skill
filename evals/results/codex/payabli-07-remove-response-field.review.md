@@ -2,8 +2,9 @@
 
 ## Questions for Engineering
 
-- [ ] Q1. `GET /Bill/approval/{idBill}/{approved}`: The `responseData` field, previously described as containing the bill identifier on success or the error reason on failure, was removed. Is there a replacement field or another documented way for clients to obtain this information?
+- [ ] Q1. `GET /Bill/approval/{idBill}/{approved}`: Is there a replacement for `responseData`, or other migration guidance clients should follow?
+- [ ] Q2. `GET /Bill/approval/{idBill}/{approved}`: Does removing `responseData` from the documented `200` response reflect a runtime behavior change, and should any additional client action be documented?
 
 ## Evidence
 
-- `GET /Bill/approval/{idBill}/{approved}`: `info [response-optional-property-removed]`. The optional `responseData` property was removed from the schema `SetApprovedBillResponse` used by the `200` response. Listed under Breaking changes because the style guide classifies removed response fields as breaking.
+- `GET /Bill/approval/{idBill}/{approved}`: `info [response-optional-property-removed]`. Listed as breaking because the style guide treats removed response fields as breaking. The `SetApprovedBillResponse` schema defines `responseData` as optional in `before.yaml`; it is absent in `after.yaml`.

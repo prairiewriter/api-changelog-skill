@@ -6,5 +6,4 @@ No open questions.
 
 ## Evidence
 
-- `POST /Bill/approval/{idBill}`: oasdiff reported `No changes to report, but the specs are different.` in `oasdiff changelog` and `No breaking changes to report, but the specs are different.` in `oasdiff breaking`. `oasdiff diff` identifies only a description change. The before and after specs confirm that only the operation description changed; omitted as documentation-only.
-- No changelog entries, so there are no per-entry levels or rule IDs to record.
+- `POST /Bill/approval/{idBill}`: The description wording changed only; omitted as documentation-only per the changelog rules. `oasdiff changelog` reported no API changes.

@@ -6,4 +6,4 @@ No open questions.
 
 ## Evidence
 
-- `POST /accounts/tokenize`: `oasdiff breaking` and `oasdiff changelog` reported no API changes. `oasdiff diff` found only a description edit; omitted as documentation-only.
+- No API changes reported by oasdiff (0 error, 0 warning, 0 info). `oasdiff diff` reports one description-only change on `POST /accounts/tokenize`; omitted as documentation-only under the changelog rules.

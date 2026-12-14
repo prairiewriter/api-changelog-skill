@@ -76,7 +76,7 @@ For each case, the script does the following:
 
 1. Deletes the case's earlier changelog and review file, so that a failed run can't leave a stale result that looks like a pass.
 2. Builds an isolated folder for the run, outside the repository, in your temporary folder. The folder holds only the case's two specs and a copy of the skill, so the agent can't see another agent's changelogs or the results of earlier runs.
-3. Runs the agent there, and saves the session's output to `results/AGENT/CASE.log`.
+3. Runs the agent there, and saves the session's output to `results/AGENT/CASE.log`. For Claude Code, the log records every step, as JSON lines (`--output-format stream-json --verbose`), so it shows each command the agent ran and its output. Codex CLI's log shows its commands too.
 4. Copies the changelog and the review file back to the case's folder. If the agent saved them in the wrong folder, the script recovers them and records that in the log. If the agent wrote no changelog, the script keeps the isolated folder so that you can see what happened.
 
 After the last case, the script runs the scorer.

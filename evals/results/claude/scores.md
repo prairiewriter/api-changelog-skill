@@ -1,6 +1,6 @@
 # Results: claude
 
-Automatic checks passed: 21 of 21 cases run (0 not run yet).
+Automatic checks passed: 24 of 24 cases run (0 not run yet).
 
 Saved in the wrong folder: 0. Files that aren't UTF-8: 0.
 
@@ -15,6 +15,7 @@ Auto review comes from another agent (scripts/grade.ps1) and can be wrong. Check
 | payabli-05-deprecate-endpoint | Endpoint deprecated | pass |  |  |  |
 | payabli-06-docs-only | Documentation-only change | pass |  |  |  |
 | payabli-07-remove-response-field | Optional response field removed | pass | judgment call: check the explanation |  |  |
+| payabli-08-several-changes | Several changes at once | pass | Optional response field removed: judgment call: check the explanation |  |  |
 | sample-payments-01-remove-endpoint | Endpoint removed | pass |  |  |  |
 | sample-payments-02-add-endpoint | Endpoint added | pass |  |  |  |
 | sample-payments-03-param-required | Optional query parameter made required | pass |  |  |  |
@@ -22,6 +23,7 @@ Auto review comes from another agent (scripts/grade.ps1) and can be wrong. Check
 | sample-payments-05-deprecate-endpoint | Endpoint deprecated | pass |  |  |  |
 | sample-payments-06-docs-only | Documentation-only change | pass |  |  |  |
 | sample-payments-07-remove-response-field | Optional response field removed | pass | judgment call: check the explanation |  |  |
+| sample-payments-08-several-changes | Several changes at once | pass | Optional response field removed: judgment call: check the explanation |  |  |
 | trustly-01-remove-endpoint | Endpoint removed | pass |  |  |  |
 | trustly-02-add-endpoint | Endpoint added | pass |  |  |  |
 | trustly-03-param-required | Optional query parameter made required | pass |  |  |  |
@@ -29,3 +31,4 @@ Auto review comes from another agent (scripts/grade.ps1) and can be wrong. Check
 | trustly-05-deprecate-endpoint | Endpoint deprecated | pass |  |  |  |
 | trustly-06-docs-only | Documentation-only change | pass |  |  |  |
 | trustly-07-remove-response-field | Optional response field removed | pass | judgment call: check the explanation |  |  |
+| trustly-08-several-changes | Several changes at once | pass | Optional response field removed: judgment call: check the explanation |  |  |

@@ -168,7 +168,7 @@ These are the results of the final run, in December 2026. For every case, see th
 - **All 48 runs passed the automatic checks**: 24 of 24 in Claude Code, and 24 of 24 in Codex CLI. No file was saved in the wrong folder or in the wrong encoding.
 - **The logs prove both agents checked their own work**: in all 48 runs, the agent ran `prepare`, and the skill's check passed in its own session.
 - **The check catches real failures**: in the run before the final one, on a version with a looser check, Codex CLI left out the changelog on the case where it had failed before. The check caught it, and Codex fixed it before it finished. In the final run, the check found nothing to fix.
-- **The automatic checks don't judge whether each sentence is right**: a writer checking a sample of changelogs line by line against the specs is the next step.
+- **A writer reviewed 6 of the 48 changelogs by hand**: one of each kind of change, from both agents and all three specs. 3 passed and 3 were minor, with no fails. No change was missing, in the wrong section, or invented. All three minors were about wording: a vague entry, entries thinner than the spec allows, and an internal note left in a public entry. The automatic checks can't catch those. The verdicts are in the Writer review column of each agent's `scores.md`.
 
 The tests also found problems that reading the output wouldn't have:
 
@@ -185,7 +185,7 @@ I built the skill with Claude, in chat and in Claude Code. The agent wrote much 
 The skill and its tests have these limitations:
 
 - **Invented releases**: the test releases are made by a script, including the several-changes case. The tests don't show how the skill handles a real release, or how much time it saves.
-- **No line-by-line human review yet**: the automatic checks confirm that each change has an entry, in the right section, and that nothing internal leaked. They don't confirm that each sentence is right. A writer reviewing a sample against the specs is the next step. A first attempt showed that the original review packet was too hard to use, so the packets were redesigned: see [Review a sample by hand](evals/README.md#review-a-sample-by-hand).
+- **A small human review**: one writer, who also built the skill, reviewed 6 of the 48 changelogs. An AI gave a second opinion after each verdict was written, and 2 verdicts changed from pass to minor after it. A review by another writer, on more cases, would be stronger. A first attempt showed that the original review packet was too hard to use, so the packets were redesigned: see [Review a sample by hand](evals/README.md#review-a-sample-by-hand).
 - **The claims list is keyword-based**: `changelog_tool.py claims` finds sentences by words such as "may", "will", "returns", and "because", and by dates and versions. It can miss a claim worded another way, and it flags some sentences that are fine. It's a reading list, not a check.
 - **One run for each case**: the tests don't show how much the output varies from run to run.
 - **No automatic drafts**: the skill doesn't run on its own. A [spec change alert](docs/workflow.md#tell-the-docs-team-when-the-spec-changes) tells the docs team what changed on every pull request that changes the spec, with oasdiff and no AI. Running the skill itself in CI, to draft the changelog on the pull request, needs an API key or a Claude subscription token, and each run uses tokens or the subscription's allowance, so it's designed but not built or tested.

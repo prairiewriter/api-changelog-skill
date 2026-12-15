@@ -17,7 +17,7 @@ An Agent Skill is a folder of instructions that an AI coding agent, such as Clau
 3. Write a changelog for developers, with breaking changes first, and for each breaking change, what a client has to do.
 4. Write a separate review file: everything it couldn't confirm from the spec, written as questions for the engineers who own the API, plus the oasdiff evidence for each entry. Keeping the questions in their own file means they can't be published with the changelog by accident.
 
-After the review, a script that comes with the skill can render the changelog as a styled web page, with a stylesheet that you edit for your branding. The script refuses to render while any question is open.
+After the review, a script that comes with the skill can render the changelog as a styled web page, with a stylesheet that you edit for your branding. The script refuses to render while any question is open, or when the review file is missing.
 
 The skill drafts. People decide what gets published.
 
@@ -130,8 +130,13 @@ To start using the skill, do the following:
    ```
 
    The agent runs a script that gets the facts from oasdiff, writes the changelog as `changelog-draft.md` and the questions as `changelog-draft.review.md`, then runs a second script that checks both files: nothing internal in the changelog, and every change oasdiff found is covered. It tells you what the check reported.
-6. Review the draft with the engineers who own the spec before you publish it. For what each reviewer checks, see [Review requirements](docs/workflow.md#review-requirements).
-7. Optional: to publish a standalone web page, render the reviewed changelog with `python .claude/skills/api-changelog/scripts/render_changelog.py changelog-draft.md`. For branding and the checks the script runs, see [Render the changelog](docs/workflow.md#render-the-changelog-optional).
+
+   The base spec, `openapi-base.yaml` here, is the spec from your last release. Engineering can usually give it to you, or you can download it from your docs portal. It's a working copy, so add it to your `.gitignore`. If your spec is JSON, save it as `openapi-base.json` and use that name.
+6. Before you review, list the sentences that need a closer look: `python .claude/skills/api-changelog/scripts/changelog_tool.py claims changelog-draft.md`. It lists every line that claims something a spec rarely states, such as how the server behaves, a date, or a reason. Keep each one only if the spec states it or Engineering confirms it.
+7. Review the draft with the engineers who own the spec before you publish it. For what each reviewer checks, see [Review requirements](docs/workflow.md#review-requirements).
+8. Optional: to publish a standalone web page, render the reviewed changelog with `python .claude/skills/api-changelog/scripts/render_changelog.py changelog-draft.md`. For branding and the checks the script runs, see [Render the changelog](docs/workflow.md#render-the-changelog-optional).
+
+The commands are the same in Windows PowerShell. If your system runs Python as `python3` or `py`, use that name instead of `python`.
 
 For the full workflow, including installation on macOS, Linux, and Windows, getting the base spec from Git, and reviewing the draft with Engineering, see [Use the skill in a release](docs/workflow.md).
 
@@ -180,9 +185,10 @@ I built the skill with Claude, in chat and in Claude Code. The agent wrote much 
 The skill and its tests have these limitations:
 
 - **Invented releases**: the test releases are made by a script, including the several-changes case. The tests don't show how the skill handles a real release, or how much time it saves.
-- **No line-by-line human review yet**: the automatic checks confirm that each change has an entry, in the right section, and that nothing internal leaked. They don't confirm that each sentence is right. A writer reviewing a sample against the specs is the next step.
+- **No line-by-line human review yet**: the automatic checks confirm that each change has an entry, in the right section, and that nothing internal leaked. They don't confirm that each sentence is right. A writer reviewing a sample against the specs is the next step. A first attempt showed that the original review packet was too hard to use, so the packets were redesigned: see [Review a sample by hand](evals/README.md#review-a-sample-by-hand).
+- **The claims list is keyword-based**: `changelog_tool.py claims` finds sentences by words such as "may", "will", "returns", and "because", and by dates and versions. It can miss a claim worded another way, and it flags some sentences that are fine. It's a reading list, not a check.
 - **One run for each case**: the tests don't show how much the output varies from run to run.
-- **No automatic drafts**: the skill doesn't run on its own. A [spec change alert](docs/workflow.md#tell-the-docs-team-when-the-spec-changes) tells the docs team what changed on every pull request that changes the spec, with oasdiff and no AI. Running the skill itself in CI, to draft the changelog on the pull request, needs an API key, and each run costs money, so it isn't built.
+- **No automatic drafts**: the skill doesn't run on its own. A [spec change alert](docs/workflow.md#tell-the-docs-team-when-the-spec-changes) tells the docs team what changed on every pull request that changes the spec, with oasdiff and no AI. Running the skill itself in CI, to draft the changelog on the pull request, needs an API key or a Claude subscription token, and each run uses tokens or the subscription's allowance, so it's designed but not built or tested.
 - **Coverage is checked by endpoint**: a change counts as covered when an entry or a question names its endpoint. The check can't tell whether the entry describes the change correctly.
 - **Tests on Windows only**: the scripts that set up the tests and run the agents are written in PowerShell for Windows. The Python scripts run on any system. The skill itself works on any system.
 
@@ -202,7 +208,7 @@ The repository contains the following files and folders:
 | Path | What it is |
 |---|---|
 | `skills/api-changelog/` | The skill: `SKILL.md`, the style guide, the render script, and the stylesheet. |
-| `skills/api-changelog/scripts/changelog_tool.py` | The skill's setup check (`doctor`), and the scripts the agent runs before and after writing (`prepare` and `check`). |
+| `skills/api-changelog/scripts/changelog_tool.py` | The skill's setup check (`doctor`), the scripts the agent runs before and after writing (`prepare` and `check`), and the reviewers' list of sentences to confirm (`claims`). |
 | `skills/api-changelog/assets/changelog.css` | The stylesheet for the rendered changelog. Edit its variables for your branding. |
 | `docs/workflow.md` | How to use the skill in a release, on macOS, Linux, or Windows. |
 | `docs/working-with-the-agent.md` | Real examples of how I worked with the agent while building the skill. |
@@ -218,7 +224,8 @@ The repository contains the following files and folders:
 | `scripts/test_render.py` | Tests for the render script. |
 | `scripts/test_tool.py` | Tests for `changelog_tool.py`, including one against the real oasdiff. |
 | `scripts/test_score.py` | Tests for the scoring script. |
-| `scripts/review_packet.py` | Builds a packet for each case that you review by hand. |
+| `scripts/review_packet.py` | Builds a packet for each case that you review by hand, and copies your verdicts into `scores.md`. |
+| `scripts/test_review_packet.py` | Tests for the review packet script. |
 | `.github/workflows/spec-change-alert.yml` | Tells the docs team what changed when a pull request changes the spec. Uses oasdiff, not an agent. |
 
 ## About the test specs

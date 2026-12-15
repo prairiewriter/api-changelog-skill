@@ -66,6 +66,10 @@ class Checks(unittest.TestCase):
         found = rc.problems(CLEAN + "- `GET /x`: Removed. (oasdiff: `error [api-removed]`)\n", None)
         self.assertTrue(any("mentions oasdiff" in p for p in found))
 
+    def test_review_file_without_questions_heading_blocks(self):
+        found = rc.problems(CLEAN, "Internal: don't publish.\n\n## Evidence\n\n- Nothing.\n")
+        self.assertTrue(any("no questions heading" in p for p in found))
+
     def test_review_file_name(self):
         self.assertEqual(rc.review_path(Path("out/changelog-draft.md")).name, "changelog-draft.review.md")
 
@@ -120,6 +124,15 @@ class CommandLine(unittest.TestCase):
     def test_blocked_writes_nothing(self):
         self.assertEqual(self.run_main(CLEAN, Q("- [ ] Q1 Open.")), (1, False))
 
+    def test_missing_review_file_blocks(self):
+        with contextlib.redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(self.run_main(CLEAN, None), (1, False))
+        self.assertIn("No review file", err.getvalue())
+
+    def test_missing_review_file_renders_as_draft(self):
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(self.run_main(CLEAN, None, "--draft"), (0, True))
+
     def test_draft_writes_page(self):
         self.assertEqual(self.run_main(CLEAN, Q("- [ ] Q1 Open."), "--draft"), (0, True))
 
@@ -127,6 +140,7 @@ class CommandLine(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             cl = Path(d) / "changelog.md"
             cl.write_bytes((CLEAN + "- `GET /x`: Now returns \u201cpending\u201d.\n").encode("cp1252"))
+            (Path(d) / "changelog.review.md").write_text(Q("- [x] Q1 Done."), encoding="utf-8")
             with contextlib.redirect_stderr(io.StringIO()) as err:
                 self.assertEqual(rc.main([str(cl)]), 0)
             self.assertIn("isn't UTF-8", err.getvalue())

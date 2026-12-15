@@ -1,7 +1,8 @@
 name: Spec change alert
 
 # Tells the docs team what changed in the OpenAPI spec, on every pull request
-# that changes it. It runs oasdiff only: no AI, no API key, and no cost.
+# that changes it. It runs oasdiff only: no AI and no API key. Runs are free in
+# public repositories; in private ones, each run uses Actions minutes.
 #
 # In this repository, it watches the sample release's spec, so you can see it
 # work. To use it in your API repository, copy this file to

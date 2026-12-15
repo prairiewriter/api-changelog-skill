@@ -137,7 +137,7 @@ For the full workflow, including installation on macOS, Linux, and Windows, gett
 
 ## How the skill was tested
 
-The tests ran the skill in two agents, Claude Code and Codex CLI. To show that the skill isn't tied to one API, the tests used the specs of three different APIs: a small invented API, and the public APIs of Trustly North America and Payabli. In use, you run the skill on one spec at a time. A script made the same seven changes to each spec, one change for each test case, and wrote an answer key for each case:
+The tests ran the skill in two agents, Claude Code and Codex CLI. To show that the skill isn't tied to one API, the tests used the specs of three different APIs: a small invented API, and the public APIs of Trustly North America and Payabli. In use, you run the skill on one spec at a time. A script made the same changes to each spec and wrote an answer key for each case:
 
 | Change | What it tests |
 |---|---|
@@ -148,20 +148,28 @@ The tests ran the skill in two agents, Claude Code and Codex CLI. To show that t
 | Endpoint deprecated | Listed as deprecated, with no invented sunset date or replacement. |
 | Documentation-only change | Nothing listed. |
 | Optional response field removed | The judgment call: oasdiff rates it `info`, but clients that read the field break. |
+| Several changes at once | Six of the changes above in one release, each in its own section, the closest case to a real release. |
 
-That's 21 cases for each agent. The tests checked each changelog in three ways:
+That's 24 cases for each agent, 48 runs in all. Each run took place in its own folder, outside the repository, with only the two specs and the skill, so neither agent could see the other's work. The tests checked each run in three ways:
 
-1. **Automatic checks**: is the change in the right section?
-2. **Grading by a different agent**: no agent graded its own work. The grader checks every claim against a line in the spec.
-3. **Checking the graders' verdicts against the spec**: graders make mistakes too.
+1. **The skill's own check**: in every run, the agent ran `changelog_tool.py check` and fixed what it reported.
+2. **Automatic scoring**: is each change in the right section, does every change oasdiff found have an entry or a question, is anything internal in the changelog, and are the files well formed?
+3. **The session logs**: each log records the commands the agent ran, so the results don't depend on what the agent says it did.
 
 ### Results
 
-The tests found the following. For all the results, see the [eval report](evals/REPORT.md).
+These are the results of the final run, in December 2026. For every case, see the [eval report](evals/REPORT.md). For what changed between runs, see [the findings](evals/findings.md).
 
-- **All 42 changelogs passed the automatic checks**: the skill ran unchanged in both agents.
-- **The tests caught a bug that reading the output wouldn't have**: Claude Code reported an oasdiff error as "a warning" in three runs out of three. The cause wasn't a hallucination. The oasdiff Markdown output marks errors with a `:warning:` icon and doesn't print the level. The skill now uses the oasdiff text output and quotes the level and rule ID exactly. In three more runs, the level was right.
-- **AI graders helped, but they can't have the final say**: one grader passed every case that it graded. Another made at least three mistakes that the spec disproves, and gave the same changelog different verdicts in two runs. That's why a writer and Engineering review every draft.
+- **All 48 runs passed the automatic checks**: 24 of 24 in Claude Code, and 24 of 24 in Codex CLI. No file was saved in the wrong folder or in the wrong encoding.
+- **The logs prove both agents checked their own work**: in all 48 runs, the agent ran `prepare`, and the skill's check passed in its own session.
+- **The check catches real failures**: in the run before the final one, on a version with a looser check, Codex CLI left out the changelog on the case where it had failed before. The check caught it, and Codex fixed it before it finished. In the final run, the check found nothing to fix.
+- **The automatic checks don't judge whether each sentence is right**: a writer checking a sample of changelogs line by line against the specs is the next step.
+
+The tests also found problems that reading the output wouldn't have:
+
+- **An error reported as "a warning"**: in October, Claude Code reported an oasdiff error as "a warning" in three runs out of three. The cause wasn't a hallucination. The oasdiff Markdown output marks errors with a `:warning:` icon and doesn't print the level. The skill now uses the oasdiff text output and quotes the level and rule ID exactly.
+- **Test runs that weren't independent**: until December, both agents ran in the same folders and could see each other's output. One agent printed the other's review file. The runs are now isolated, and every result in this README comes from isolated runs.
+- **An agent that misreported its own work**: before the skill had its check, Codex CLI saved files in the wrong folder in 3 of 21 runs and reported the right path, and once reported writing a changelog that didn't exist. That's why the skill now has a script that checks the files, not the agent's report.
 
 ## How I built it
 
@@ -171,9 +179,11 @@ I built the skill with Claude, in chat and in Claude Code. The agent wrote much 
 
 The skill and its tests have these limitations:
 
-- **Invented releases**: each test case makes one change, and the sample changelog uses an invented spec. The tests don't show how the skill handles a real release, or how much time it saves.
+- **Invented releases**: the test releases are made by a script, including the several-changes case. The tests don't show how the skill handles a real release, or how much time it saves.
+- **No line-by-line human review yet**: the automatic checks confirm that each change has an entry, in the right section, and that nothing internal leaked. They don't confirm that each sentence is right. A writer reviewing a sample against the specs is the next step.
+- **One run for each case**: the tests don't show how much the output varies from run to run.
 - **No automatic drafts**: the skill doesn't run on its own. A [spec change alert](docs/workflow.md#tell-the-docs-team-when-the-spec-changes) tells the docs team what changed on every pull request that changes the spec, with oasdiff and no AI. Running the skill itself in CI, to draft the changelog on the pull request, needs an API key, and each run costs money, so it isn't built.
-- **Changes after testing**: after the tests, the skill changed. Questions and oasdiff evidence moved to a separate review file, the skill asks whether internal-looking changes should be announced, it stops on a failed oasdiff run, and a script renders the reviewed changelog as HTML. The render script has its own tests (`scripts/test_render.py`), but the skill hasn't been re-run on the test cases since these changes. The results in [the eval report](evals/REPORT.md) are for the earlier version.
+- **Coverage is checked by endpoint**: a change counts as covered when an entry or a question names its endpoint. The check can't tell whether the entry describes the change correctly.
 - **Tests on Windows only**: the scripts that set up the tests and run the agents are written in PowerShell for Windows. The Python scripts run on any system. The skill itself works on any system.
 
 ## Run the tests

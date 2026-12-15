@@ -2,7 +2,19 @@
 
 The `scripts/report.py` script copies this section from `evals/findings.md`, which is written by hand. The evidence for each finding is in `evals/results/`.
 
-### December re-run, with isolated runs
+### Final run, December 2026
+
+This is the run the results in the README come from. The skill now runs two scripts: `prepare`, which runs oasdiff and saves the facts, and `check`, which checks the agent's files before it finishes. The tests added an eighth case, with several changes at once. Every run was isolated.
+
+- **48 of 48 runs passed the automatic checks**: 24 of 24 in Claude Code and 24 of 24 in Codex CLI. No file was saved in the wrong folder or in the wrong encoding.
+- **The session logs show that both agents ran the scripts**: in all 48 runs, the log has `prepare`'s output and a passing result from `check`. For Claude Code, the logs record every command (`--output-format stream-json --verbose`), so this doesn't rely on the agent's own report. The counts match on text that only the scripts print, not text from SKILL.md or the script's source code.
+- **The check found nothing to fix in the final run.** In the run before it, on a version with a looser coverage check, the check caught one problem: Codex CLI hadn't written the changelog for `sample-payments-06`, the case where it had failed before. Codex wrote it and the check passed.
+- **Claude Code's 24 runs took two sessions**: it reached its usage limit after 12 cases, and the other 12 ran the next day with the same version.
+- **The automatic checks don't judge each sentence.** No changelog from this run has had a line-by-line human review yet.
+
+Two scoring bugs turned up and were fixed before these numbers were recorded: a run stopped by the agent's usage limit was counted as a fail, and session logs from an earlier run made cases that hadn't run look like failures.
+
+### First December run, with isolated runs
 
 In December, the skill changed: questions and evidence moved from the changelog to a separate review file. All 42 cases ran again on the new version.
 

@@ -1,12 +1,12 @@
 # api-changelog-skill
 
-An [Agent Skill](https://agentskills.io) that drafts an API changelog by comparing two versions of your OpenAPI specification (spec): the version from your last release and the version for your next one. The skill flags breaking changes, including some that the diff tool rates as minor, and ends with the questions that Engineering needs to answer before you publish.
+An [Agent Skill](https://agentskills.io) that tells technical writers what changed in an API. It compares two versions of your OpenAPI specification (spec), the version from your last release and the version for your next one, and writes two files: a changelog draft, and a separate review file with the questions that Engineering needs to answer before you publish. The skill flags breaking changes, including some that the diff tool rates as minor.
 
 ## The problem
 
-Developers build their code against your API. When the API changes, the changelog is how they find out what they need to update. If a breaking change ships without a clear entry, their integrations fail. For a payments API, that means failed transactions, support tickets, and lost trust.
+Engineers change the spec, but they don't always tell the docs team. When the writer doesn't hear about a change, the users don't either. Breaking changes break their integrations without warning, and improvements go unused because nobody announced them. For a payments API, that means failed transactions, support tickets, and lost trust.
 
-Writing the changelog is slow, detailed work, and the most costly mistakes are the easiest to make: a breaking change described as minor, a removed field that nobody mentioned, or a parameter that quietly became required.
+Writers are often asked, "What changed in this release?" Answering means comparing two long spec files by hand, and the most costly mistakes are the easiest to make: a breaking change described as minor, a removed field that nobody mentioned, or a parameter that quietly became required. And not every change should be announced, so someone has to ask Engineering what's public.
 
 ## What the skill does
 
@@ -15,7 +15,9 @@ An Agent Skill is a folder of instructions that an AI coding agent, such as Clau
 1. Run [oasdiff](https://github.com/oasdiff/oasdiff), an open source tool that compares OpenAPI specs, to find every change.
 2. Check each change against both versions of the spec.
 3. Write a changelog for developers, with breaking changes first, and for each breaking change, what a client has to do.
-4. End with a Needs review section: everything it couldn't confirm from the spec, written as questions for the engineers who own the API.
+4. Write a separate review file: everything it couldn't confirm from the spec, written as questions for the engineers who own the API, plus the oasdiff evidence for each entry. Keeping the questions in their own file means they can't be published with the changelog by accident.
+
+After the review, a script that comes with the skill can render the changelog as a styled web page, with a stylesheet that you edit for your branding. The script refuses to render while any question is open.
 
 The skill drafts. People decide what gets published.
 
@@ -43,7 +45,7 @@ info  [response-optional-property-removed]
         removed the optional property `createdAt` from the response with the `200` status
 ```
 
-The output has no errors and no warnings, so an `oasdiff breaking` check in continuous integration (CI) passes. But any client that reads `createdAt` breaks. Here's the draft that Claude Code wrote with the skill:
+The output has no errors and no warnings, so an `oasdiff breaking` check in continuous integration (CI) passes. But any client that reads `createdAt` breaks. Here's the draft that Claude Code wrote with the skill. In the tested version of the skill, the questions and the oasdiff notes were part of the changelog. The current version moves them to the review file (see [Limitations](#limitations)).
 
 ```markdown
 ## Breaking changes
@@ -88,7 +90,7 @@ In a release, the skill and the people involved work in this order:
 
 1. The skill drafts the changelog from the released spec and the new one.
 2. The writer checks the draft against both versions of the spec: the right changes, in the right sections, with nothing invented.
-3. The writer reviews the Needs review questions with the engineers who own the spec. That list is the meeting agenda.
+3. The writer reviews the questions in the review file with the engineers who own the spec. That list is the meeting agenda, and it includes whether each change should be announced.
 4. The writer makes all the changes at once and publishes the changelog.
 
 The draft must not be published until both the technical writer and an engineer who owns the spec have reviewed it. If your docs are in a Git repository, the review can happen in a pull request, and merging the pull request publishes the changelog.
@@ -97,7 +99,7 @@ For details about each step and the review requirements, see [Use the skill in a
 
 ### Spec quality
 
-The Needs review questions often point to gaps in the spec itself. In the test cases, they flagged a new endpoint with no security defined, and a required parameter that still declared a default value. Gaps like these are cheaper to fix before a release.
+The review questions often point to gaps in the spec itself. In the test cases, they flagged a new endpoint with no security defined, and a required parameter that still declared a default value. The test script made both changes, so these are gaps in the changed test specs, not in the published APIs, but they're the kind of gap a real release has. Gaps like these are cheaper to fix before a release.
 
 ## When the skill isn't a fit
 
@@ -109,26 +111,33 @@ The skill isn't a good fit in these cases:
 
 ## Get started
 
-Setup consists of installing one command-line tool and copying one folder. The real work is making the style guide match your team's changelog.
+Setup consists of installing oasdiff and Python, and copying one folder. The real work is making the style guide match your team's changelog.
 
 To start using the skill, do the following:
 
-1. Install oasdiff version 1.15.0 or later. On macOS, run `brew install oasdiff`. For Linux and Windows, see [Install oasdiff](docs/workflow.md#install-oasdiff).
+1. Install oasdiff version 1.15.0 or later, and Python 3.8 or later. On macOS, run `brew install oasdiff`. For Linux and Windows, see [Install oasdiff](docs/workflow.md#install-oasdiff).
 2. Copy the `skills/api-changelog/` folder into your project: to `.claude/skills/api-changelog/` for Claude Code, or to `.agents/skills/api-changelog/` for Codex CLI.
-3. In the folder that you copied, edit `references/changelog-style.md` to match your changelog: the sections, how entries are worded, and what counts as breaking.
-4. Ask the agent for a changelog, and name the two versions of your spec:
+3. Check the setup. From your project's root folder, run `python .claude/skills/api-changelog/scripts/changelog_tool.py doctor` (or the `.agents` path for Codex CLI). It says what's missing and how to fix it.
+4. In the folder that you copied, edit `references/changelog-style.md` to match your changelog: the sections, how entries are worded, and what counts as breaking.
+5. Ask the agent for a changelog. Name the two versions of your spec, or a release tag and the spec:
 
    ```text
    Use the api-changelog skill. Write a changelog comparing openapi-base.yaml (base) to openapi.yaml (revision). Save it as changelog-draft.md.
    ```
 
-5. Review the draft with the engineers who own the spec before you publish it. For what each reviewer checks, see [Review requirements](docs/workflow.md#review-requirements).
+   ```text
+   Use the api-changelog skill. Write a changelog for openapi.yaml since the v1.4.0 tag. Save it as changelog-draft.md.
+   ```
+
+   The agent runs a script that gets the facts from oasdiff, writes the changelog as `changelog-draft.md` and the questions as `changelog-draft.review.md`, then runs a second script that checks both files: nothing internal in the changelog, and every change oasdiff found is covered. It tells you what the check reported.
+6. Review the draft with the engineers who own the spec before you publish it. For what each reviewer checks, see [Review requirements](docs/workflow.md#review-requirements).
+7. Optional: to publish a standalone web page, render the reviewed changelog with `python .claude/skills/api-changelog/scripts/render_changelog.py changelog-draft.md`. For branding and the checks the script runs, see [Render the changelog](docs/workflow.md#render-the-changelog-optional).
 
 For the full workflow, including installation on macOS, Linux, and Windows, getting the base spec from Git, and reviewing the draft with Engineering, see [Use the skill in a release](docs/workflow.md).
 
 ## How the skill was tested
 
-The tests ran the skill in two agents, Claude Code and Codex CLI. To show that the skill isn't tied to one API, the tests used the specs of three different APIs: a small invented API, and the public APIs of Trustly North America and Payabli. In use, you run the skill on one spec at a time. A script made the same seven changes to each spec, one change for each test case, and wrote an answer key for each case:
+The tests ran the skill in two agents, Claude Code and Codex CLI. To show that the skill isn't tied to one API, the tests used the specs of three different APIs: a small invented API, and the public APIs of Trustly North America and Payabli. In use, you run the skill on one spec at a time. A script made the same changes to each spec and wrote an answer key for each case:
 
 | Change | What it tests |
 |---|---|
@@ -139,27 +148,42 @@ The tests ran the skill in two agents, Claude Code and Codex CLI. To show that t
 | Endpoint deprecated | Listed as deprecated, with no invented sunset date or replacement. |
 | Documentation-only change | Nothing listed. |
 | Optional response field removed | The judgment call: oasdiff rates it `info`, but clients that read the field break. |
+| Several changes at once | Six of the changes above in one release, each in its own section, the closest case to a real release. |
 
-That's 21 cases for each agent. The tests checked each changelog in three ways:
+That's 24 cases for each agent, 48 runs in all. Each run took place in its own folder, outside the repository, with only the two specs and the skill, so neither agent could see the other's work. The tests checked each run in three ways:
 
-1. **Automatic checks**: is the change in the right section?
-2. **Grading by a different agent**: no agent graded its own work. The grader checks every claim against a line in the spec.
-3. **Checking the graders' verdicts against the spec**: graders make mistakes too.
+1. **The skill's own check**: in every run, the agent ran `changelog_tool.py check` and fixed what it reported.
+2. **Automatic scoring**: is each change in the right section, does every change oasdiff found have an entry or a question, is anything internal in the changelog, and are the files well formed?
+3. **The session logs**: each log records the commands the agent ran, so the results don't depend on what the agent says it did.
 
 ### Results
 
-The tests found the following. For all the results, see the [eval report](evals/REPORT.md).
+These are the results of the final run, in December 2026. For every case, see the [eval report](evals/REPORT.md). For what changed between runs, see [the findings](evals/findings.md).
 
-- **All 42 changelogs passed the automatic checks**: the skill ran unchanged in both agents.
-- **The tests caught a bug that reading the output wouldn't have**: Claude Code reported an oasdiff error as "a warning" in three runs out of three. The cause wasn't a hallucination. The oasdiff Markdown output marks errors with a `:warning:` icon and doesn't print the level. The skill now uses the oasdiff text output and quotes the level and rule ID exactly. In three more runs, the level was right.
-- **AI graders helped, but they can't have the final say**: one grader passed every case that it graded. Another made at least three mistakes that the spec disproves, and gave the same changelog different verdicts in two runs. That's why a writer and Engineering review every draft.
+- **All 48 runs passed the automatic checks**: 24 of 24 in Claude Code, and 24 of 24 in Codex CLI. No file was saved in the wrong folder or in the wrong encoding.
+- **The logs prove both agents checked their own work**: in all 48 runs, the agent ran `prepare`, and the skill's check passed in its own session.
+- **The check catches real failures**: in the run before the final one, on a version with a looser check, Codex CLI left out the changelog on the case where it had failed before. The check caught it, and Codex fixed it before it finished. In the final run, the check found nothing to fix.
+- **The automatic checks don't judge whether each sentence is right**: a writer checking a sample of changelogs line by line against the specs is the next step.
+
+The tests also found problems that reading the output wouldn't have:
+
+- **An error reported as "a warning"**: in October, Claude Code reported an oasdiff error as "a warning" in three runs out of three. The cause wasn't a hallucination. The oasdiff Markdown output marks errors with a `:warning:` icon and doesn't print the level. The skill now uses the oasdiff text output and quotes the level and rule ID exactly.
+- **Test runs that weren't independent**: until December, both agents ran in the same folders and could see each other's output. One agent printed the other's review file. The runs are now isolated, and every result in this README comes from isolated runs.
+- **An agent that misreported its own work**: before the skill had its check, Codex CLI saved files in the wrong folder in 3 of 21 runs and reported the right path, and once reported writing a changelog that didn't exist. That's why the skill now has a script that checks the files, not the agent's report.
+
+## How I built it
+
+I built the skill with Claude, in chat and in Claude Code. The agent wrote much of the code and the first drafts. I set the goals, asked for criticism, checked its claims against the tools, and decided what shipped. For real examples of those sessions, see [How I worked with the agent](docs/working-with-the-agent.md).
 
 ## Limitations
 
 The skill and its tests have these limitations:
 
-- **Invented releases**: each test case makes one change, and the sample changelog uses an invented spec. The tests don't show how the skill handles a real release, or how much time it saves.
-- **No automation**: the skill doesn't run on its own. Running it in CI when a pull request changes the spec would let the writer and engineers review a draft before the release. Running an agent in CI needs an API key, and each run costs money.
+- **Invented releases**: the test releases are made by a script, including the several-changes case. The tests don't show how the skill handles a real release, or how much time it saves.
+- **No line-by-line human review yet**: the automatic checks confirm that each change has an entry, in the right section, and that nothing internal leaked. They don't confirm that each sentence is right. A writer reviewing a sample against the specs is the next step.
+- **One run for each case**: the tests don't show how much the output varies from run to run.
+- **No automatic drafts**: the skill doesn't run on its own. A [spec change alert](docs/workflow.md#tell-the-docs-team-when-the-spec-changes) tells the docs team what changed on every pull request that changes the spec, with oasdiff and no AI. Running the skill itself in CI, to draft the changelog on the pull request, needs an API key, and each run costs money, so it isn't built.
+- **Coverage is checked by endpoint**: a change counts as covered when an entry or a question names its endpoint. The check can't tell whether the entry describes the change correctly.
 - **Tests on Windows only**: the scripts that set up the tests and run the agents are written in PowerShell for Windows. The Python scripts run on any system. The skill itself works on any system.
 
 ## Run the tests
@@ -177,8 +201,11 @@ The repository contains the following files and folders:
 
 | Path | What it is |
 |---|---|
-| `skills/api-changelog/` | The skill: `SKILL.md` and the changelog style guide. |
+| `skills/api-changelog/` | The skill: `SKILL.md`, the style guide, the render script, and the stylesheet. |
+| `skills/api-changelog/scripts/changelog_tool.py` | The skill's setup check (`doctor`), and the scripts the agent runs before and after writing (`prepare` and `check`). |
+| `skills/api-changelog/assets/changelog.css` | The stylesheet for the rendered changelog. Edit its variables for your branding. |
 | `docs/workflow.md` | How to use the skill in a release, on macOS, Linux, or Windows. |
+| `docs/working-with-the-agent.md` | Real examples of how I worked with the agent while building the skill. |
 | `examples/sample-release/` | A sample changelog that the skill wrote, with both versions of the spec. |
 | `evals/` | The tests: how to run them, the grader prompt, the results, and the report. |
 | `scripts/setup.ps1` | Test setup on Windows: downloads oasdiff and the public specs, and builds the cases. |
@@ -188,6 +215,11 @@ The repository contains the following files and folders:
 | `scripts/grade.ps1` | Has a second agent grade each changelog. |
 | `scripts/score.py` | Checks an agent's changelogs against the answer keys. |
 | `scripts/report.py` | Builds `evals/REPORT.md` from the results. |
+| `scripts/test_render.py` | Tests for the render script. |
+| `scripts/test_tool.py` | Tests for `changelog_tool.py`, including one against the real oasdiff. |
+| `scripts/test_score.py` | Tests for the scoring script. |
+| `scripts/review_packet.py` | Builds a packet for each case that you review by hand. |
+| `.github/workflows/spec-change-alert.yml` | Tells the docs team what changed when a pull request changes the spec. Uses oasdiff, not an agent. |
 
 ## About the test specs
 

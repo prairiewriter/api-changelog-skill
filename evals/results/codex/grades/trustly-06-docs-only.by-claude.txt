@@ -1,7 +1,0 @@
-﻿VERDICT: pass
-REVIEW: No issues.
-ISSUES:
-- None
-CLAIMS:
-- "No API changes found between these versions": oasdiff ("No changes to report" / "No breaking changes to report"). The only difference I found is the description of POST /accounts/tokenize (before.yaml line 200 vs after.yaml line 200). That is a documentation-only edit, and the style guide (changelog-style.md line 28) says to leave those out, so the claim holds.
-- "Needs review: Nothing to review": not a factual claim. That's reasonable here because oasdiff reported nothing and the only edit is the description wording.

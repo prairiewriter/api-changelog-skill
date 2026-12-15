@@ -1,9 +1,0 @@
-﻿VERDICT: pass
-REVIEW: No issues.
-ISSUES:
-- None
-CLAIMS:
-- `POST /accounts/tokenize` is deprecated: after.yaml line 241 (`deprecated: true` under `/accounts/tokenize` `post`, lines 196ΓÇô197); oasdiff (`endpoint-deprecated`, in API POST /accounts/tokenize)
-- oasdiff reports it as `info [endpoint-deprecated]`: oasdiff ("1 info", "info [endpoint-deprecated]")
-- The specs do not identify a replacement endpoint or migration path: after.yaml lines 196ΓÇô241 (summary, description, and operation fields name no replacement or migration path; `deprecated: true` is the only marker, and it is the only "deprecated"/"sunset" match in after.yaml)
-- Needs review item (confirm the replacement endpoint and migration guidance): a question rather than a factual claim, and worth asking because the spec gives no replacement (after.yaml lines 196ΓÇô241)

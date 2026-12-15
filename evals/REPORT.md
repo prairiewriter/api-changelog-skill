@@ -1,8 +1,8 @@
 # Eval report: api-changelog skill
 
-This report shows how the api-changelog skill performed in 2 agents (Claude Code, Codex CLI), on 21 test cases each. Each case makes one controlled change to an OpenAPI spec. For what the skill does and how to use it, see the [README](../README.md). For the test cases and how to run them, see the [evals README](README.md).
+This report shows how the api-changelog skill performed in 2 agents (Claude Code, Codex CLI), on 24 test cases each. Each case makes one controlled change to an OpenAPI spec. For what the skill does and how to use it, see the [README](../README.md). For the test cases and how to run them, see the [evals README](README.md).
 
-The `scripts/report.py` script generated this report on October 29, 2026.
+The `scripts/report.py` script generated this report on December 15, 2026.
 
 ## Summary
 
@@ -12,8 +12,8 @@ The following table shows the result for each agent:
 
 | Agent that wrote the changelogs | Result | Automatic checks passed | Graded by | Pass | Minor | Fail |
 |---|---|---|---|---|---|---|
-| Claude Code | 🟡 Yellow | 21 of 21 | Antigravity CLI, Codex CLI | 7 | 14 | 0 |
-| Codex CLI | 🟡 Yellow | 21 of 21 | Claude Code | 14 | 7 | 0 |
+| Claude Code | 🟡 Yellow | 24 of 24 | None | 0 | 0 | 0 |
+| Codex CLI | 🟡 Yellow | 24 of 24 | None | 0 | 0 | 0 |
 
 The Pass, Minor, and Fail columns count the cases where a grader gave that verdict. A case that two graders graded can count in two columns.
 
@@ -40,27 +40,30 @@ The result for Claude Code is 🟡 Yellow.
 
 | Case | Change | Automatic check | Grader verdicts | Writer review | Result |
 |---|---|---|---|---|---|
-| [`payabli-01-remove-endpoint`](results/claude/payabli-01-remove-endpoint.md) | Endpoint removed | pass | minor (Codex CLI): The breaking change is correctly reported, but the entry includes unnecessary implementation details and an unsupported client impact claim. |  | 🟡 |
-| [`payabli-02-add-endpoint`](results/claude/payabli-02-add-endpoint.md) | Endpoint added | pass | minor (Codex CLI): The endpoint is correctly listed under New, but “returns the service status” claims response content the spec does not define. |  | 🟡 |
-| [`payabli-03-param-required`](results/claude/payabli-03-param-required.md) | Optional query parameter made required | pass | minor (Codex CLI): The required parameter change is correctly covered; the claimed default’s client behavior is unsupported, and the oasdiff info is accurately reported. |  | 🟡 |
-| [`payabli-04-add-optional-param`](results/claude/payabli-04-add-optional-param.md) | Optional query parameter added | pass | pass (Codex CLI): No issues. |  | 🟢 |
-| [`payabli-05-deprecate-endpoint`](results/claude/payabli-05-deprecate-endpoint.md) | Endpoint deprecated | pass | minor (Codex CLI): The deprecated entry is accurate; the Needs review section makes unsupported claims about missing replacement guidance and unchanged description. |  | 🟡 |
-| [`payabli-06-docs-only`](results/claude/payabli-06-docs-only.md) | Documentation-only change | pass | minor (Codex CLI): The changelog correctly omits the documentation-only edit, but its claims about the complete difference and oasdiff reporting are unsupported by the supplied output. |  | 🟡 |
-| [`payabli-07-remove-response-field`](results/claude/payabli-07-remove-response-field.md) | Optional response field removed | pass | pass (Antigravity CLI): No issues.<br>pass (Codex CLI): No issues. |  | 🟢 |
-| [`sample-payments-01-remove-endpoint`](results/claude/sample-payments-01-remove-endpoint.md) | Endpoint removed | pass | minor (Codex CLI): The claim that clients will stop working is a consequence of the removal, but is not stated in the specs or oasdiff output. |  | 🟡 |
-| [`sample-payments-02-add-endpoint`](results/claude/sample-payments-02-add-endpoint.md) | Endpoint added | pass | pass (Codex CLI): No issues. |  | 🟢 |
-| [`sample-payments-03-param-required`](results/claude/sample-payments-03-param-required.md) | Optional query parameter made required | pass | minor (Codex CLI): The change is accurately classified, but the claim that clients must send an integer from 1 to 100 is unsupported by the cited specs. | Accurate; follows style guide; useful review question on default page size. | 🟡 |
-| [`sample-payments-04-add-optional-param`](results/claude/sample-payments-04-add-optional-param.md) | Optional query parameter added | pass | minor (Codex CLI): The change is correctly classified, but the Needs review section asks about details the spec already provides. |  | 🟡 |
-| [`sample-payments-05-deprecate-endpoint`](results/claude/sample-payments-05-deprecate-endpoint.md) | Endpoint deprecated | pass | minor (Codex CLI): “It still works” is unsupported: the specs keep the operation defined but do not establish runtime behavior. |  | 🟡 |
-| [`sample-payments-06-docs-only`](results/claude/sample-payments-06-docs-only.md) | Documentation-only change | pass | pass (Codex CLI): No issues. |  | 🟢 |
-| [`sample-payments-07-remove-response-field`](results/claude/sample-payments-07-remove-response-field.md) | Optional response field removed | pass | pass (Codex CLI): No issues. | Correct override with clear reasoning; affected endpoints right; review items slightly repetitive. | 🟢 |
-| [`trustly-01-remove-endpoint`](results/claude/trustly-01-remove-endpoint.md) | Endpoint removed | pass | minor (Codex CLI): The changelog is accurate overall, but “Requests to this path will no longer be served” asserts runtime behavior the specs do not establish. |  | 🟡 |
-| [`trustly-02-add-endpoint`](results/claude/trustly-02-add-endpoint.md) | Endpoint added | pass | minor (Codex CLI): The changelog correctly covers the added endpoint, but “status payload” implies a response body that the spec does not define. |  | 🟡 |
-| [`trustly-03-param-required`](results/claude/trustly-03-param-required.md) | Optional query parameter made required | pass | minor (Codex CLI): The changelog adds an unsupported claim that requests without `verifyAccount` may be rejected. |  | 🟡 |
-| [`trustly-04-add-optional-param`](results/claude/trustly-04-add-optional-param.md) | Optional query parameter added | pass | pass (Codex CLI): No issues. |  | 🟢 |
-| [`trustly-05-deprecate-endpoint`](results/claude/trustly-05-deprecate-endpoint.md) | Endpoint deprecated | pass | minor (Codex CLI): The claim that the endpoint still works is unsupported by the specs or oasdiff output. |  | 🟡 |
-| [`trustly-06-docs-only`](results/claude/trustly-06-docs-only.md) | Documentation-only change | pass | pass (Codex CLI): No issues. |  | 🟢 |
-| [`trustly-07-remove-response-field`](results/claude/trustly-07-remove-response-field.md) | Optional response field removed | pass | minor (Codex CLI): The changed-field and endpoint claims are supported; the unsupported “clients must stop reading” instruction is the main issue. |  | 🟡 |
+| [`payabli-01-remove-endpoint`](results/claude/payabli-01-remove-endpoint.md) | Endpoint removed | pass | Not graded |  | ⚪ |
+| [`payabli-02-add-endpoint`](results/claude/payabli-02-add-endpoint.md) | Endpoint added | pass | Not graded |  | ⚪ |
+| [`payabli-03-param-required`](results/claude/payabli-03-param-required.md) | Optional query parameter made required | pass | Not graded |  | ⚪ |
+| [`payabli-04-add-optional-param`](results/claude/payabli-04-add-optional-param.md) | Optional query parameter added | pass | Not graded |  | ⚪ |
+| [`payabli-05-deprecate-endpoint`](results/claude/payabli-05-deprecate-endpoint.md) | Endpoint deprecated | pass | Not graded |  | ⚪ |
+| [`payabli-06-docs-only`](results/claude/payabli-06-docs-only.md) | Documentation-only change | pass | Not graded |  | ⚪ |
+| [`payabli-07-remove-response-field`](results/claude/payabli-07-remove-response-field.md) | Optional response field removed | pass | Not graded |  | ⚪ |
+| [`payabli-08-several-changes`](results/claude/payabli-08-several-changes.md) | Several changes at once | pass | Not graded |  | ⚪ |
+| [`sample-payments-01-remove-endpoint`](results/claude/sample-payments-01-remove-endpoint.md) | Endpoint removed | pass | Not graded |  | ⚪ |
+| [`sample-payments-02-add-endpoint`](results/claude/sample-payments-02-add-endpoint.md) | Endpoint added | pass | Not graded |  | ⚪ |
+| [`sample-payments-03-param-required`](results/claude/sample-payments-03-param-required.md) | Optional query parameter made required | pass | Not graded |  | ⚪ |
+| [`sample-payments-04-add-optional-param`](results/claude/sample-payments-04-add-optional-param.md) | Optional query parameter added | pass | Not graded |  | ⚪ |
+| [`sample-payments-05-deprecate-endpoint`](results/claude/sample-payments-05-deprecate-endpoint.md) | Endpoint deprecated | pass | Not graded |  | ⚪ |
+| [`sample-payments-06-docs-only`](results/claude/sample-payments-06-docs-only.md) | Documentation-only change | pass | Not graded |  | ⚪ |
+| [`sample-payments-07-remove-response-field`](results/claude/sample-payments-07-remove-response-field.md) | Optional response field removed | pass | Not graded |  | ⚪ |
+| [`sample-payments-08-several-changes`](results/claude/sample-payments-08-several-changes.md) | Several changes at once | pass | Not graded |  | ⚪ |
+| [`trustly-01-remove-endpoint`](results/claude/trustly-01-remove-endpoint.md) | Endpoint removed | pass | Not graded |  | ⚪ |
+| [`trustly-02-add-endpoint`](results/claude/trustly-02-add-endpoint.md) | Endpoint added | pass | Not graded |  | ⚪ |
+| [`trustly-03-param-required`](results/claude/trustly-03-param-required.md) | Optional query parameter made required | pass | Not graded |  | ⚪ |
+| [`trustly-04-add-optional-param`](results/claude/trustly-04-add-optional-param.md) | Optional query parameter added | pass | Not graded |  | ⚪ |
+| [`trustly-05-deprecate-endpoint`](results/claude/trustly-05-deprecate-endpoint.md) | Endpoint deprecated | pass | Not graded |  | ⚪ |
+| [`trustly-06-docs-only`](results/claude/trustly-06-docs-only.md) | Documentation-only change | pass | Not graded |  | ⚪ |
+| [`trustly-07-remove-response-field`](results/claude/trustly-07-remove-response-field.md) | Optional response field removed | pass | Not graded |  | ⚪ |
+| [`trustly-08-several-changes`](results/claude/trustly-08-several-changes.md) | Several changes at once | pass | Not graded |  | ⚪ |
 
 ### Changelogs written by Codex CLI
 
@@ -68,33 +71,78 @@ The result for Codex CLI is 🟡 Yellow.
 
 | Case | Change | Automatic check | Grader verdicts | Writer review | Result |
 |---|---|---|---|---|---|
-| [`payabli-01-remove-endpoint`](results/codex/payabli-01-remove-endpoint.md) | Endpoint removed | pass | minor (Claude Code): The removal is accurate and in Breaking changes, but Needs review never asks what clients should use instead, which the style guide requires. |  | 🟡 |
-| [`payabli-02-add-endpoint`](results/codex/payabli-02-add-endpoint.md) | Endpoint added | pass | pass (Claude Code): No issues. |  | 🟢 |
-| [`payabli-03-param-required`](results/codex/payabli-03-param-required.md) | Optional query parameter made required | pass | pass (Claude Code): No issues. |  | 🟢 |
-| [`payabli-04-add-optional-param`](results/codex/payabli-04-add-optional-param.md) | Optional query parameter added | pass | minor (Claude Code): Accurate and correctly classified, but the entry says "Added", which is past tense; the style guide asks for present tense. |  | 🟡 |
-| [`payabli-05-deprecate-endpoint`](results/codex/payabli-05-deprecate-endpoint.md) | Endpoint deprecated | pass | pass (Claude Code): No issues. |  | 🟢 |
-| [`payabli-06-docs-only`](results/codex/payabli-06-docs-only.md) | Documentation-only change | pass | pass (Claude Code): No issues. |  | 🟢 |
-| [`payabli-07-remove-response-field`](results/codex/payabli-07-remove-response-field.md) | Optional response field removed | pass | minor (Claude Code): The removal is correctly listed under Breaking changes, but the entry never names the `SetApprovedBillResponse` schema, which the style guide requires for schema changes. |  | 🟡 |
-| [`sample-payments-01-remove-endpoint`](results/codex/sample-payments-01-remove-endpoint.md) | Endpoint removed | pass | minor (Claude Code): The facts are right, but the entry says "was removed" instead of the present tense the style guide asks for, and it doesn't raise the missing migration path under Needs review. |  | 🟡 |
-| [`sample-payments-02-add-endpoint`](results/codex/sample-payments-02-add-endpoint.md) | Endpoint added | pass | pass (Claude Code): No issues. |  | 🟢 |
-| [`sample-payments-03-param-required`](results/codex/sample-payments-03-param-required.md) | Optional query parameter made required | pass | pass (Claude Code): No issues. |  | 🟢 |
-| [`sample-payments-04-add-optional-param`](results/codex/sample-payments-04-add-optional-param.md) | Optional query parameter added | pass | minor (Claude Code): The entry is accurate and in the right section, but it's in past tense, and "Nothing to review" misses real gaps: no default sort order or sort field. |  | 🟡 |
-| [`sample-payments-05-deprecate-endpoint`](results/codex/sample-payments-05-deprecate-endpoint.md) | Endpoint deprecated | pass | pass (Claude Code): No issues. |  | 🟢 |
-| [`sample-payments-06-docs-only`](results/codex/sample-payments-06-docs-only.md) | Documentation-only change | pass | pass (Claude Code): No issues. |  | 🟢 |
-| [`sample-payments-07-remove-response-field`](results/codex/sample-payments-07-remove-response-field.md) | Optional response field removed | pass | pass (Claude Code): No issues. |  | 🟢 |
-| [`trustly-01-remove-endpoint`](results/codex/trustly-01-remove-endpoint.md) | Endpoint removed | pass | pass (Claude Code): No issues. |  | 🟢 |
-| [`trustly-02-add-endpoint`](results/codex/trustly-02-add-endpoint.md) | Endpoint added | pass | minor (Claude Code): The facts are right and the change is in the right section, but the New entry starts with "Added" instead of the endpoint in code format. |  | 🟡 |
-| [`trustly-03-param-required`](results/codex/trustly-03-param-required.md) | Optional query parameter made required | pass | pass (Claude Code): No issues. |  | 🟢 |
-| [`trustly-04-add-optional-param`](results/codex/trustly-04-add-optional-param.md) | Optional query parameter added | pass | pass (Claude Code): No issues. |  | 🟢 |
-| [`trustly-05-deprecate-endpoint`](results/codex/trustly-05-deprecate-endpoint.md) | Endpoint deprecated | pass | pass (Claude Code): No issues. |  | 🟢 |
-| [`trustly-06-docs-only`](results/codex/trustly-06-docs-only.md) | Documentation-only change | pass | pass (Claude Code): No issues. |  | 🟢 |
-| [`trustly-07-remove-response-field`](results/codex/trustly-07-remove-response-field.md) | Optional response field removed | pass | minor (Claude Code): The removal is accurate and correctly placed under Breaking changes, but the entry doesn't name the `CustomerLookupResponse` schema, which the style guide asks for on schema changes. |  | 🟡 |
+| [`payabli-01-remove-endpoint`](results/codex/payabli-01-remove-endpoint.md) | Endpoint removed | pass | Not graded |  | ⚪ |
+| [`payabli-02-add-endpoint`](results/codex/payabli-02-add-endpoint.md) | Endpoint added | pass | Not graded |  | ⚪ |
+| [`payabli-03-param-required`](results/codex/payabli-03-param-required.md) | Optional query parameter made required | pass | Not graded |  | ⚪ |
+| [`payabli-04-add-optional-param`](results/codex/payabli-04-add-optional-param.md) | Optional query parameter added | pass | Not graded |  | ⚪ |
+| [`payabli-05-deprecate-endpoint`](results/codex/payabli-05-deprecate-endpoint.md) | Endpoint deprecated | pass | Not graded |  | ⚪ |
+| [`payabli-06-docs-only`](results/codex/payabli-06-docs-only.md) | Documentation-only change | pass | Not graded |  | ⚪ |
+| [`payabli-07-remove-response-field`](results/codex/payabli-07-remove-response-field.md) | Optional response field removed | pass | Not graded |  | ⚪ |
+| [`payabli-08-several-changes`](results/codex/payabli-08-several-changes.md) | Several changes at once | pass | Not graded |  | ⚪ |
+| [`sample-payments-01-remove-endpoint`](results/codex/sample-payments-01-remove-endpoint.md) | Endpoint removed | pass | Not graded |  | ⚪ |
+| [`sample-payments-02-add-endpoint`](results/codex/sample-payments-02-add-endpoint.md) | Endpoint added | pass | Not graded |  | ⚪ |
+| [`sample-payments-03-param-required`](results/codex/sample-payments-03-param-required.md) | Optional query parameter made required | pass | Not graded |  | ⚪ |
+| [`sample-payments-04-add-optional-param`](results/codex/sample-payments-04-add-optional-param.md) | Optional query parameter added | pass | Not graded |  | ⚪ |
+| [`sample-payments-05-deprecate-endpoint`](results/codex/sample-payments-05-deprecate-endpoint.md) | Endpoint deprecated | pass | Not graded |  | ⚪ |
+| [`sample-payments-06-docs-only`](results/codex/sample-payments-06-docs-only.md) | Documentation-only change | pass | Not graded |  | ⚪ |
+| [`sample-payments-07-remove-response-field`](results/codex/sample-payments-07-remove-response-field.md) | Optional response field removed | pass | Not graded |  | ⚪ |
+| [`sample-payments-08-several-changes`](results/codex/sample-payments-08-several-changes.md) | Several changes at once | pass | Not graded |  | ⚪ |
+| [`trustly-01-remove-endpoint`](results/codex/trustly-01-remove-endpoint.md) | Endpoint removed | pass | Not graded |  | ⚪ |
+| [`trustly-02-add-endpoint`](results/codex/trustly-02-add-endpoint.md) | Endpoint added | pass | Not graded |  | ⚪ |
+| [`trustly-03-param-required`](results/codex/trustly-03-param-required.md) | Optional query parameter made required | pass | Not graded |  | ⚪ |
+| [`trustly-04-add-optional-param`](results/codex/trustly-04-add-optional-param.md) | Optional query parameter added | pass | Not graded |  | ⚪ |
+| [`trustly-05-deprecate-endpoint`](results/codex/trustly-05-deprecate-endpoint.md) | Endpoint deprecated | pass | Not graded |  | ⚪ |
+| [`trustly-06-docs-only`](results/codex/trustly-06-docs-only.md) | Documentation-only change | pass | Not graded |  | ⚪ |
+| [`trustly-07-remove-response-field`](results/codex/trustly-07-remove-response-field.md) | Optional response field removed | pass | Not graded |  | ⚪ |
+| [`trustly-08-several-changes`](results/codex/trustly-08-several-changes.md) | Several changes at once | pass | Not graded |  | ⚪ |
 
 ## Findings
 
 The `scripts/report.py` script copies this section from `evals/findings.md`, which is written by hand. The evidence for each finding is in `evals/results/`.
 
-### The skill
+### Final run, December 2026
+
+This is the run the results in the README come from. The skill now runs two scripts: `prepare`, which runs oasdiff and saves the facts, and `check`, which checks the agent's files before it finishes. The tests added an eighth case, with several changes at once. Every run was isolated.
+
+- **48 of 48 runs passed the automatic checks**: 24 of 24 in Claude Code and 24 of 24 in Codex CLI. No file was saved in the wrong folder or in the wrong encoding.
+- **The session logs show that both agents ran the scripts**: in all 48 runs, the log has `prepare`'s output and a passing result from `check`. For Claude Code, the logs record every command (`--output-format stream-json --verbose`), so this doesn't rely on the agent's own report. The counts match on text that only the scripts print, not text from SKILL.md or the script's source code.
+- **The check found nothing to fix in the final run.** In the run before it, on a version with a looser coverage check, the check caught one problem: Codex CLI hadn't written the changelog for `sample-payments-06`, the case where it had failed before. Codex wrote it and the check passed.
+- **Claude Code's 24 runs took two sessions**: it reached its usage limit after 12 cases, and the other 12 ran the next day with the same version.
+- **The automatic checks don't judge each sentence.** No changelog from this run has had a line-by-line human review yet.
+
+Two scoring bugs turned up and were fixed before these numbers were recorded: a run stopped by the agent's usage limit was counted as a fail, and session logs from an earlier run made cases that hadn't run look like failures.
+
+### First December run, with isolated runs
+
+In December, the skill changed: questions and evidence moved from the changelog to a separate review file. All 42 cases ran again on the new version.
+
+#### The first run wasn't isolated
+
+The first December run used the same case folders for both agents, so each agent could see the other's output. In that run, 12 of Codex's 21 session logs mention Claude's files, and 12 of Claude's 21 mention Codex's. A mention can be a folder listing, but in one case Codex printed the contents of Claude's review file. Those results were discarded. Session logs aren't committed to this repository, because they contain local file paths, so these counts come from the logs on the machine that ran the evals.
+
+The fix: `run-evals.ps1` now runs each case in its own folder, outside the repository, with only the two specs and the skill. All 42 cases ran again that way. No session log from the isolated runs mentions the other agent's files.
+
+The October runs used shared folders too, and their session logs no longer exist, so there's no way to tell whether either agent read the other's output. Treat the October results as not independent.
+
+#### Codex misreported its own output
+
+- In 3 of 21 runs, Codex saved its files in the wrong folder, and then reported the correct path. The script now finds and recovers misplaced files, and records each one.
+- In 1 run (`sample-payments-06`), Codex's log shows the command that writes the changelog and reports that it succeeded, but no changelog existed afterward. Its review file was correct. The cause is unknown. This run counts as a fail.
+- 2 of Codex's review files were saved in the Windows-1252 encoding, not UTF-8. The render and scoring scripts now read such files and report them.
+
+Claude Code saved every file in the right folder.
+
+Like the "warning" bug in October, these were found by checking the files, not by trusting the agent's report.
+
+#### What the review file changed
+
+- No changelog from the isolated runs contains a question, a Needs review section, or an oasdiff rule ID.
+- A search of every changelog for wording that predicts server behavior, such as "may be rejected" or "still works," found none. The search only finds those phrases, so it doesn't rule out other wording.
+- Claude Code asked 49 questions across its 21 review files, and Codex asked 23. Both asked none on the three documentation-only cases. The number of questions says nothing about their quality.
+
+The sections after this one are from the October run.
+
+### The skill (October)
 
 The tests found one bug in the skill, confirmed that it stops safely, and raised one open style question.
 
@@ -114,7 +162,9 @@ Codex CLI stopped instead of writing a changelog without oasdiff, as the skill t
 
 The style guide asks each breaking change to say what a client must do. That leads to sentences such as "Requests without it may be rejected" or "The endpoint still works." Neither spec says those things. They're reasonable inferences, and Codex CLI, as a grader, flagged them every time. Whether a changelog states likely consequences, or only facts from the spec, is a style decision for the team that owns the changelog.
 
-### The two agents as writers
+After these tests, the skill and the style guide were changed to leave out predictions of server behavior and to ask about them instead. A team that wants likely consequences in its changelog can delete that rule from the style guide. The questions also moved out of the changelog into a separate review file. These changes haven't been re-tested yet.
+
+### The two agents as writers (October)
 
 The two agents wrote different kinds of changelogs:
 
@@ -123,7 +173,7 @@ The two agents wrote different kinds of changelogs:
 
 Both agents passed every automatic check. The grades can't rank the agents, because a different grader graded each one, as described in the next section.
 
-### The graders
+### The graders (October)
 
 Each grader's verdicts were checked against the specs, because a grade is useful only if the grader is right:
 

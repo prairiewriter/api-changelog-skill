@@ -1,7 +1,5 @@
-﻿## Breaking changes
+## Breaking changes
 
-- `Payment` schema: The optional `createdAt` response field is removed (`info [response-optional-property-removed]`). This affects `GET /payments` (each item), `POST /payments`, and `GET /payments/{paymentId}`. Clients should stop relying on `createdAt` in these responses.
-
-## Needs review
-
-Nothing to review.
+- `GET /payments`: The `createdAt` response field is removed from each payment in the `200` response.
+- `POST /payments`: The `createdAt` response field is removed from the `201` response.
+- `GET /payments/{paymentId}`: The `createdAt` response field is removed from the `200` response.

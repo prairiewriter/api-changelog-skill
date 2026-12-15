@@ -1,0 +1,176 @@
+/*
+  API changelog stylesheet for render_changelog.py.
+
+  To apply your branding, change the variables in the first :root block.
+  Everything else uses them. The page works without any change.
+*/
+
+:root {
+  /* Brand */
+  --cl-brand: #4338ca;            /* links, eyebrow, focus ring */
+  --cl-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --cl-font-heading: var(--cl-font);
+  --cl-font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
+
+  /* Page */
+  --cl-bg: #f7f7f5;
+  --cl-surface: #ffffff;
+  --cl-text: #1f2430;
+  --cl-muted: #5b6270;
+  --cl-border: #e4e4e0;
+  --cl-code-bg: #f0f0ec;
+  --cl-radius: 14px;
+  --cl-width: 46rem;
+
+  /* Section accents: text labels always name the section, so color is never the only cue. */
+  --cl-breaking: #b42318;
+  --cl-new: #067647;
+  --cl-changed: #175cd3;
+  --cl-deprecated: #b54708;
+  --cl-other: #5b6270;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --cl-bg: #111318;
+    --cl-surface: #181b22;
+    --cl-text: #e7e9ee;
+    --cl-muted: #a3a9b6;
+    --cl-border: #2a2f3a;
+    --cl-code-bg: #222733;
+    --cl-brand: #a5b4fc;
+    --cl-breaking: #f97066;
+    --cl-new: #47cd89;
+    --cl-changed: #84adff;
+    --cl-deprecated: #fdb022;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--cl-bg);
+  color: var(--cl-text);
+  font-family: var(--cl-font);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.changelog {
+  max-width: var(--cl-width);
+  margin: 0 auto;
+  padding: 3.5rem 1.25rem 5rem;
+}
+
+/* Header */
+.cl-header { margin-bottom: 2.5rem; }
+.cl-eyebrow {
+  margin: 0 0 0.5rem;
+  color: var(--cl-brand);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.cl-header h1 {
+  margin: 0;
+  font-family: var(--cl-font-heading);
+  font-size: clamp(1.875rem, 4vw, 2.5rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+/* Sections */
+.cl-section {
+  --cl-accent: var(--cl-other);
+  position: relative;
+  margin: 0 0 1.25rem;
+  padding: 1.5rem 1.75rem 1.25rem;
+  background: var(--cl-surface);
+  border: 1px solid var(--cl-border);
+  border-radius: var(--cl-radius);
+  box-shadow: 0 1px 2px rgb(16 24 40 / 0.04);
+  overflow: hidden;
+}
+.cl-section::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--cl-accent);
+}
+.cl-breaking { --cl-accent: var(--cl-breaking); }
+.cl-new { --cl-accent: var(--cl-new); }
+.cl-changed { --cl-accent: var(--cl-changed); }
+.cl-deprecated { --cl-accent: var(--cl-deprecated); }
+
+.cl-section h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 0.75rem;
+  font-family: var(--cl-font-heading);
+  font-size: 1.25rem;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.cl-section h2::before {
+  content: "";
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--cl-accent);
+  flex: none;
+}
+.cl-section h3 { margin: 1.25rem 0 0.5rem; font-size: 1rem; }
+
+/* Entries */
+.cl-list { margin: 0; padding-left: 1.1rem; }
+.cl-list > li { margin: 0 0 0.85rem; padding-left: 0.25rem; }
+.cl-list > li:last-child { margin-bottom: 0.25rem; }
+.cl-list > li::marker { color: var(--cl-accent); }
+.cl-list .cl-list { margin-top: 0.4rem; }
+.cl-list .cl-list > li { margin-bottom: 0.3rem; }
+
+.cl-target { font-weight: 600; }
+.cl-more { margin: 0.4rem 0 0; color: var(--cl-muted); }
+
+p { margin: 0 0 0.85rem; }
+
+code {
+  padding: 0.1em 0.38em;
+  background: var(--cl-code-bg);
+  border-radius: 6px;
+  font-family: var(--cl-font-mono);
+  font-size: 0.875em;
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: var(--cl-brand);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+a:focus-visible { outline: 2px solid var(--cl-brand); outline-offset: 2px; border-radius: 3px; }
+
+/* Draft preview */
+.cl-draft-banner {
+  margin: 0 0 2rem;
+  padding: 1rem 1.25rem;
+  background: repeating-linear-gradient(-45deg, #fff4e5, #fff4e5 12px, #ffecd1 12px, #ffecd1 24px);
+  border: 1px solid #f5c27a;
+  border-radius: var(--cl-radius);
+  color: #5c3300;
+}
+.cl-draft-banner ul { margin: 0.5rem 0 0; padding-left: 1.1rem; }
+
+/* Print */
+@media print {
+  body { background: #fff; color: #000; font-size: 11pt; }
+  .changelog { max-width: none; padding: 0; }
+  .cl-section { box-shadow: none; break-inside: avoid; border-color: #ccc; }
+  a { color: inherit; }
+}

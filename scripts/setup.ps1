@@ -57,6 +57,9 @@ $work = Join-Path $root "evals\work"
 foreach ($dir in @(".claude\skills", ".agents\skills")) {
     $dest = Join-Path $work "$dir\api-changelog"
     New-Item -ItemType Directory -Force (Split-Path $dest) | Out-Null
+    # Remove the old copy first. If $dest exists, Copy-Item -Recurse copies the
+    # skill into a nested folder inside it, and the agents keep the old version.
+    if (Test-Path $dest) { Remove-Item -Recurse -Force $dest }
     Copy-Item -Recurse -Force (Join-Path $root "skills\api-changelog") $dest
 }
 Write-Host "`nReady. Start an agent from evals\work. See evals\README.md."

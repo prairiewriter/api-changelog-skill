@@ -1,0 +1,59 @@
+name: Spec change alert
+
+# Tells the docs team what changed in the OpenAPI spec, on every pull request
+# that changes it. It runs oasdiff only: no AI, no API key, and no cost.
+#
+# In this repository, it watches the sample release's spec, so you can see it
+# work. To use it in your API repository, copy this file to
+# .github/workflows/, and change SPEC and the path under `paths` to your spec.
+# To have the docs team asked to review these pull requests, also add a
+# CODEOWNERS rule; see docs/workflow.md.
+
+on:
+  pull_request:
+    paths:
+      - "examples/sample-release/after.yaml"
+
+permissions:
+  contents: read
+
+env:
+  SPEC: examples/sample-release/after.yaml
+
+jobs:
+  diff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install oasdiff
+        run: curl -fsSL https://raw.githubusercontent.com/oasdiff/oasdiff/main/install.sh | version=1.35.0 sh
+
+      - name: Compare the spec with the base branch
+        run: |
+          if ! git show "origin/${GITHUB_BASE_REF}:${SPEC}" > base.yaml 2>/dev/null; then
+            {
+              echo "## New API spec"
+              echo
+              echo "This pull request adds \`${SPEC}\`. There's no earlier version to compare it with."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          oasdiff changelog base.yaml "$SPEC" --format text > changes.txt
+
+          {
+            echo "## API spec changed"
+            echo
+            echo "This pull request changes \`${SPEC}\`. A technical writer should review these changes and update the changelog before the release."
+            echo
+            echo '```text'
+            cat changes.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if grep -Eq '^error' changes.txt; then
+            echo "::warning file=${SPEC}::This pull request has breaking API changes. The docs team needs to update the changelog before the release."
+          fi

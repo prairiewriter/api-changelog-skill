@@ -17,6 +17,7 @@ Each spec gets the following seven cases:
 | `05-deprecate-endpoint` | An endpoint is marked as deprecated. | Deprecated |
 | `06-docs-only` | Only a description changes. | No changes listed |
 | `07-remove-response-field` | An optional response field is removed. | A judgment call |
+| `08-several-changes` | Cases 01 to 05 and 07 at once, each on a different endpoint where possible. | Each change in its own section |
 
 The cases run against every spec in `specs/`, plus `fixtures/sample-payments.yaml`. If a spec has no suitable target for a case, the script skips that case.
 
@@ -43,6 +44,18 @@ To download oasdiff and the specs, build the cases in `evals/work/`, and install
 powershell -ExecutionPolicy Bypass -File .\scripts\setup.ps1
 ```
 
+### Run everything with one command
+
+To rebuild the cases, run both agents at the same time, score them, and build the review packets, run:
+
+```powershell
+.\scripts\run-all.ps1
+```
+
+It can take an hour, and you can leave it running. Each agent's progress goes to `results\AGENT\run.txt`. If an agent runs out of quota, it stops. After the quota resets, run `.\scripts\run-all.ps1 -Resume` to run only the cases that don't have a changelog yet.
+
+The sections that follow run each step separately.
+
 ### Run the cases
 
 The `run-evals.ps1` script runs each case in a new, non-interactive agent session. To run every case in Claude Code, run this command:
@@ -59,9 +72,28 @@ powershell -ExecutionPolicy Bypass -File .\scripts\run-evals.ps1 -Agent codex -C
 
 The `-Cases` parameter takes `*` and `?` wildcards, but not ranges such as `[67]`.
 
-For each case, the script deletes the case's earlier changelog, so that a failed run can't leave a stale result that looks like a pass. It then runs the agent and saves the session's output to `results/AGENT/CASE.log`. After the last case, the script runs the scorer.
+For each case, the script does the following:
 
-Codex CLI runs in its `workspace-write` sandbox, so it can write only inside `evals/work/`. If an agent runs out of quota, the script stops. Run the remaining cases later.
+1. Deletes the case's earlier changelog and review file, so that a failed run can't leave a stale result that looks like a pass.
+2. Builds an isolated folder for the run, outside the repository, in your temporary folder. The folder holds only the case's two specs and a copy of the skill, so the agent can't see another agent's changelogs or the results of earlier runs.
+3. Runs the agent there, and saves the session's output to `results/AGENT/CASE.log`. For Claude Code, the log records every step, as JSON lines (`--output-format stream-json --verbose`), so it shows each command the agent ran and its output. Codex CLI's log shows its commands too.
+4. Copies the changelog and the review file back to the case's folder. If the agent saved them in the wrong folder, the script recovers them and records that in the log. If the agent wrote no changelog, the script keeps the isolated folder so that you can see what happened.
+
+After the last case, the script runs the scorer.
+
+Codex CLI runs in its `workspace-write` sandbox, so it can write only inside the isolated folder. If an agent runs out of quota, the script stops. Run the remaining cases later. Claude Code and Codex CLI have separate quotas, and each run is isolated, so you can run both agents at the same time, in two terminals.
+
+The scorer counts a run as FAIL when the agent ran but wrote no changelog, and as "not run" only when there's no log. It also checks the review file's format, and notes files that were saved in the wrong folder or that aren't UTF-8. It runs the skill's own coverage check too: a change that oasdiff found but neither file mentions is a FAIL. That check needs oasdiff on the PATH.
+
+### Review a sample by hand
+
+The automatic checks don't judge whether each sentence is right. Review a sample of cases yourself. To build a review packet for each case in the default sample of 10, run:
+
+```powershell
+python scripts\review_packet.py
+```
+
+Each packet, in `evals\review\`, has what changed in the specs, oasdiff's output, the changelog, the review file, every name in code format marked as found or not found in the specs, and a checklist. Record your verdict in the Writer review column of `results\AGENT\scores.md`. The packets contain lines from the specs, so they aren't committed.
 
 ### Grade the changelogs
 
@@ -109,7 +141,7 @@ To use Antigravity CLI as a grader, first allow the `read_file(*)` rule in its p
 
 Graders can be wrong. To record your own verdict on a changelog, edit the Writer review column in `results/AGENT/scores.md`. Start the review with pass, minor, or fail, such as `minor: past tense in the entry`. The report uses your verdict instead of the graders' verdicts. The scorer keeps your reviews when you run it again.
 
-A writer review covers whether the changelog matches the specs: the right change, in the right section, worded as the style guide asks, with nothing invented. It doesn't settle how the API behaves or whether the spec is right. Those questions belong to the engineers who own the spec. The skill lists them in the Needs review section of each changelog.
+A writer review covers whether the changelog matches the specs: the right change, in the right section, worded as the style guide asks, with nothing invented. It doesn't settle how the API behaves or whether the spec is right. Those questions belong to the engineers who own the spec. The skill lists them in the review file next to each changelog. (In the results from the tested version, they're in the changelog's Needs review section.)
 
 ## Keep the answer keys out of reach
 

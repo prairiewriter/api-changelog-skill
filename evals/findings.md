@@ -2,7 +2,49 @@
 
 The `scripts/report.py` script copies this section from `evals/findings.md`, which is written by hand. The evidence for each finding is in `evals/results/`.
 
-### The skill
+### Final run, December 2026
+
+This is the run the results in the README come from. The skill now runs two scripts: `prepare`, which runs oasdiff and saves the facts, and `check`, which checks the agent's files before it finishes. The tests added an eighth case, with several changes at once. Every run was isolated.
+
+- **48 of 48 runs passed the automatic checks**: 24 of 24 in Claude Code and 24 of 24 in Codex CLI. No file was saved in the wrong folder or in the wrong encoding.
+- **The session logs show that both agents ran the scripts**: in all 48 runs, the log has `prepare`'s output and a passing result from `check`. For Claude Code, the logs record every command (`--output-format stream-json --verbose`), so this doesn't rely on the agent's own report. The counts match on text that only the scripts print, not text from SKILL.md or the script's source code.
+- **The check found nothing to fix in the final run.** In the run before it, on a version with a looser coverage check, the check caught one problem: Codex CLI hadn't written the changelog for `sample-payments-06`, the case where it had failed before. Codex wrote it and the check passed.
+- **Claude Code's 24 runs took two sessions**: it reached its usage limit after 12 cases, and the other 12 ran the next day with the same version.
+- **The automatic checks don't judge each sentence.** No changelog from this run has had a line-by-line human review yet.
+
+Two scoring bugs turned up and were fixed before these numbers were recorded: a run stopped by the agent's usage limit was counted as a fail, and session logs from an earlier run made cases that hadn't run look like failures.
+
+### First December run, with isolated runs
+
+In December, the skill changed: questions and evidence moved from the changelog to a separate review file. All 42 cases ran again on the new version.
+
+#### The first run wasn't isolated
+
+The first December run used the same case folders for both agents, so each agent could see the other's output. In that run, 12 of Codex's 21 session logs mention Claude's files, and 12 of Claude's 21 mention Codex's. A mention can be a folder listing, but in one case Codex printed the contents of Claude's review file. Those results were discarded. Session logs aren't committed to this repository, because they contain local file paths, so these counts come from the logs on the machine that ran the evals.
+
+The fix: `run-evals.ps1` now runs each case in its own folder, outside the repository, with only the two specs and the skill. All 42 cases ran again that way. No session log from the isolated runs mentions the other agent's files.
+
+The October runs used shared folders too, and their session logs no longer exist, so there's no way to tell whether either agent read the other's output. Treat the October results as not independent.
+
+#### Codex misreported its own output
+
+- In 3 of 21 runs, Codex saved its files in the wrong folder, and then reported the correct path. The script now finds and recovers misplaced files, and records each one.
+- In 1 run (`sample-payments-06`), Codex's log shows the command that writes the changelog and reports that it succeeded, but no changelog existed afterward. Its review file was correct. The cause is unknown. This run counts as a fail.
+- 2 of Codex's review files were saved in the Windows-1252 encoding, not UTF-8. The render and scoring scripts now read such files and report them.
+
+Claude Code saved every file in the right folder.
+
+Like the "warning" bug in October, these were found by checking the files, not by trusting the agent's report.
+
+#### What the review file changed
+
+- No changelog from the isolated runs contains a question, a Needs review section, or an oasdiff rule ID.
+- A search of every changelog for wording that predicts server behavior, such as "may be rejected" or "still works," found none. The search only finds those phrases, so it doesn't rule out other wording.
+- Claude Code asked 49 questions across its 21 review files, and Codex asked 23. Both asked none on the three documentation-only cases. The number of questions says nothing about their quality.
+
+The sections after this one are from the October run.
+
+### The skill (October)
 
 The tests found one bug in the skill, confirmed that it stops safely, and raised one open style question.
 
@@ -22,7 +64,9 @@ Codex CLI stopped instead of writing a changelog without oasdiff, as the skill t
 
 The style guide asks each breaking change to say what a client must do. That leads to sentences such as "Requests without it may be rejected" or "The endpoint still works." Neither spec says those things. They're reasonable inferences, and Codex CLI, as a grader, flagged them every time. Whether a changelog states likely consequences, or only facts from the spec, is a style decision for the team that owns the changelog.
 
-### The two agents as writers
+After these tests, the skill and the style guide were changed to leave out predictions of server behavior and to ask about them instead. A team that wants likely consequences in its changelog can delete that rule from the style guide. The questions also moved out of the changelog into a separate review file. These changes haven't been re-tested yet.
+
+### The two agents as writers (October)
 
 The two agents wrote different kinds of changelogs:
 
@@ -31,7 +75,7 @@ The two agents wrote different kinds of changelogs:
 
 Both agents passed every automatic check. The grades can't rank the agents, because a different grader graded each one, as described in the next section.
 
-### The graders
+### The graders (October)
 
 Each grader's verdicts were checked against the specs, because a grade is useful only if the grader is right:
 

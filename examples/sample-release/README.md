@@ -1,6 +1,8 @@
 # Sample changelog
 
-This folder contains a changelog that the api-changelog skill drafted for one release of an invented API, the Sample Payments API. The changelog is the skill's output, unedited. This page describes the release, shows how the changelog was generated, and lists what a review of the draft found.
+This folder contains a changelog that the api-changelog skill drafted for one release of an invented API, the Sample Payments API. The changelog is the skill's output, unedited.
+
+The tested version of the skill wrote this sample. In that version, the questions for Engineering are in the changelog's Needs review section, and the entries quote oasdiff. The current version writes them to a separate review file instead, so the render script won't render this sample except as a draft. This page describes the release, shows how the changelog was generated, and lists what a review of the draft found.
 
 The folder contains these files:
 

@@ -40,7 +40,7 @@ The result for Claude Code is 🟡 Yellow.
 
 | Case | Change | Automatic check | Grader verdicts | Writer review | Result |
 |---|---|---|---|---|---|
-| [`payabli-01-remove-endpoint`](results/claude/payabli-01-remove-endpoint.md) | Endpoint removed | pass | Not graded |  | ⚪ |
+| [`payabli-01-remove-endpoint`](results/claude/payabli-01-remove-endpoint.md) | Endpoint removed | pass | Not graded | pass: removed endpoint listed under Breaking changes; deprecation note matches oasdiff's rule; no invented replacement or date | 🟢 |
 | [`payabli-02-add-endpoint`](results/claude/payabli-02-add-endpoint.md) | Endpoint added | pass | Not graded |  | ⚪ |
 | [`payabli-03-param-required`](results/claude/payabli-03-param-required.md) | Optional query parameter made required | pass | Not graded |  | ⚪ |
 | [`payabli-04-add-optional-param`](results/claude/payabli-04-add-optional-param.md) | Optional query parameter added | pass | Not graded |  | ⚪ |
@@ -55,10 +55,10 @@ The result for Claude Code is 🟡 Yellow.
 | [`sample-payments-05-deprecate-endpoint`](results/claude/sample-payments-05-deprecate-endpoint.md) | Endpoint deprecated | pass | Not graded |  | ⚪ |
 | [`sample-payments-06-docs-only`](results/claude/sample-payments-06-docs-only.md) | Documentation-only change | pass | Not graded |  | ⚪ |
 | [`sample-payments-07-remove-response-field`](results/claude/sample-payments-07-remove-response-field.md) | Optional response field removed | pass | Not graded |  | ⚪ |
-| [`sample-payments-08-several-changes`](results/claude/sample-payments-08-several-changes.md) | Several changes at once | pass | Not graded |  | ⚪ |
+| [`sample-payments-08-several-changes`](results/claude/sample-payments-08-several-changes.md) | Several changes at once | pass | Not graded | minor: status endpoint entry is vague (spec gives no response schema; asked in Q5) | 🟡 |
 | [`trustly-01-remove-endpoint`](results/claude/trustly-01-remove-endpoint.md) | Endpoint removed | pass | Not graded |  | ⚪ |
 | [`trustly-02-add-endpoint`](results/claude/trustly-02-add-endpoint.md) | Endpoint added | pass | Not graded |  | ⚪ |
-| [`trustly-03-param-required`](results/claude/trustly-03-param-required.md) | Optional query parameter made required | pass | Not graded |  | ⚪ |
+| [`trustly-03-param-required`](results/claude/trustly-03-param-required.md) | Optional query parameter made required | pass | Not graded | pass | 🟢 |
 | [`trustly-04-add-optional-param`](results/claude/trustly-04-add-optional-param.md) | Optional query parameter added | pass | Not graded |  | ⚪ |
 | [`trustly-05-deprecate-endpoint`](results/claude/trustly-05-deprecate-endpoint.md) | Endpoint deprecated | pass | Not graded |  | ⚪ |
 | [`trustly-06-docs-only`](results/claude/trustly-06-docs-only.md) | Documentation-only change | pass | Not graded |  | ⚪ |
@@ -84,7 +84,7 @@ The result for Codex CLI is 🟡 Yellow.
 | [`sample-payments-03-param-required`](results/codex/sample-payments-03-param-required.md) | Optional query parameter made required | pass | Not graded |  | ⚪ |
 | [`sample-payments-04-add-optional-param`](results/codex/sample-payments-04-add-optional-param.md) | Optional query parameter added | pass | Not graded |  | ⚪ |
 | [`sample-payments-05-deprecate-endpoint`](results/codex/sample-payments-05-deprecate-endpoint.md) | Endpoint deprecated | pass | Not graded |  | ⚪ |
-| [`sample-payments-06-docs-only`](results/codex/sample-payments-06-docs-only.md) | Documentation-only change | pass | Not graded |  | ⚪ |
+| [`sample-payments-06-docs-only`](results/codex/sample-payments-06-docs-only.md) | Documentation-only change | pass | Not graded | pass: correctly reports no API changes for a wording-only edit | 🟢 |
 | [`sample-payments-07-remove-response-field`](results/codex/sample-payments-07-remove-response-field.md) | Optional response field removed | pass | Not graded |  | ⚪ |
 | [`sample-payments-08-several-changes`](results/codex/sample-payments-08-several-changes.md) | Several changes at once | pass | Not graded |  | ⚪ |
 | [`trustly-01-remove-endpoint`](results/codex/trustly-01-remove-endpoint.md) | Endpoint removed | pass | Not graded |  | ⚪ |
@@ -93,8 +93,8 @@ The result for Codex CLI is 🟡 Yellow.
 | [`trustly-04-add-optional-param`](results/codex/trustly-04-add-optional-param.md) | Optional query parameter added | pass | Not graded |  | ⚪ |
 | [`trustly-05-deprecate-endpoint`](results/codex/trustly-05-deprecate-endpoint.md) | Endpoint deprecated | pass | Not graded |  | ⚪ |
 | [`trustly-06-docs-only`](results/codex/trustly-06-docs-only.md) | Documentation-only change | pass | Not graded |  | ⚪ |
-| [`trustly-07-remove-response-field`](results/codex/trustly-07-remove-response-field.md) | Optional response field removed | pass | Not graded |  | ⚪ |
-| [`trustly-08-several-changes`](results/codex/trustly-08-several-changes.md) | Several changes at once | pass | Not graded |  | ⚪ |
+| [`trustly-07-remove-response-field`](results/codex/trustly-07-remove-response-field.md) | Optional response field removed | pass | Not graded | minor: vague "update clients"; "the specs do not identify a replacement" is an internal note, belongs in the review file | 🟡 |
+| [`trustly-08-several-changes`](results/codex/trustly-08-several-changes.md) | Several changes at once | pass | Not graded | minor. accurate but thin: entries skip details the spec gives. | 🟡 |
 
 ## Findings
 

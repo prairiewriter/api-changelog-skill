@@ -21,7 +21,7 @@ Auto review comes from another agent (scripts/grade.ps1) and can be wrong. Check
 | sample-payments-03-param-required | Optional query parameter made required | pass |  |  |  |
 | sample-payments-04-add-optional-param | Optional query parameter added | pass |  |  |  |
 | sample-payments-05-deprecate-endpoint | Endpoint deprecated | pass |  |  |  |
-| sample-payments-06-docs-only | Documentation-only change | pass |  |  |  |
+| sample-payments-06-docs-only | Documentation-only change | pass |  |  | pass: correctly reports no API changes for a wording-only edit |
 | sample-payments-07-remove-response-field | Optional response field removed | pass | judgment call: check the explanation |  |  |
 | sample-payments-08-several-changes | Several changes at once | pass | Optional response field removed: judgment call: check the explanation |  |  |
 | trustly-01-remove-endpoint | Endpoint removed | pass |  |  |  |
@@ -30,5 +30,5 @@ Auto review comes from another agent (scripts/grade.ps1) and can be wrong. Check
 | trustly-04-add-optional-param | Optional query parameter added | pass |  |  |  |
 | trustly-05-deprecate-endpoint | Endpoint deprecated | pass |  |  |  |
 | trustly-06-docs-only | Documentation-only change | pass |  |  |  |
-| trustly-07-remove-response-field | Optional response field removed | pass | judgment call: check the explanation |  |  |
-| trustly-08-several-changes | Several changes at once | pass | Optional response field removed: judgment call: check the explanation |  |  |
+| trustly-07-remove-response-field | Optional response field removed | pass | judgment call: check the explanation |  | minor: vague "update clients"; "the specs do not identify a replacement" is an internal note, belongs in the review file |
+| trustly-08-several-changes | Several changes at once | pass | Optional response field removed: judgment call: check the explanation |  | minor. accurate but thin: entries skip details the spec gives. |

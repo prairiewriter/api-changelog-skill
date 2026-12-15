@@ -1,3 +1,3 @@
-## Deprecated
+﻿## Deprecated
 
-- `POST /accounts/tokenize`: The endpoint is deprecated.
+- `POST /accounts/tokenize`: This endpoint is deprecated.

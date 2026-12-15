@@ -23,6 +23,13 @@ if (-not $Resume) {
     if ($LASTEXITCODE -ne 0) { throw "make_cases.py failed" }
     python scripts\check_cases.py
     if ($LASTEXITCODE -ne 0) { throw "check_cases.py failed: a case doesn't contain the change its answer key describes" }
+    # Remove the earlier session logs for these cases, so a case that doesn't
+    # run this time can't be scored, or counted, from an old log.
+    foreach ($agent in "claude", "codex") {
+        foreach ($case in Get-ChildItem -Directory evals\work | Where-Object { $_.Name -notlike ".*" }) {
+            Remove-Item -ErrorAction SilentlyContinue "evals\results\$agent\$($case.Name).log"
+        }
+    }
 }
 
 $runEvals = Join-Path $PSScriptRoot "run-evals.ps1"
@@ -49,7 +56,9 @@ foreach ($agent in "claude", "codex") {
     $summary = Select-String -Path $log -Pattern "^Automatic checks passed|^Saved in the wrong folder" | ForEach-Object { $_.Line }
     # Evidence from the session logs, not the agent's own report: did the
     # agent run prepare, and did the skill's check pass in its own run?
-    $logs = Get-ChildItem "evals\results\$agent\*.log"
+    # Only the logs for this run's cases.
+    $cases = Get-ChildItem -Directory evals\work | Where-Object { $_.Name -notlike ".*" } | ForEach-Object { $_.Name }
+    $logs = Get-ChildItem "evals\results\$agent\*.log" | Where-Object { $cases -contains $_.BaseName }
     # "Write the changelog to:" is printed only when prepare runs. SKILL.md
     # mentions "changelog_tool.py prepare", so matching that would count a
     # run where the agent only read the instructions.

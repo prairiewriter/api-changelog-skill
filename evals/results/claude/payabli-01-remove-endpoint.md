@@ -1,3 +1,3 @@
 ## Breaking changes
 
-- `GET /v2/templates/{uuid}/versions/{versionUuid}`: This endpoint is removed. Remove calls to it from your integration.
+- `GET /v2/templates/{uuid}/versions/{versionUuid}`: The endpoint is removed. It wasn't marked as deprecated before removal.

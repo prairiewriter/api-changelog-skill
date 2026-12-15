@@ -1,8 +1,8 @@
-Internal: don't publish. Questions and evidence for changelog-codex.md.
+﻿Internal: don't publish. Questions and evidence for changelog-codex.md.
 
 ## Questions for Engineering
 
-- [ ] Q1. `POST /accounts/tokenize`: The revised spec marks this endpoint deprecated but gives no sunset date or replacement. Is there a date or migration guidance clients should know?
+- [ ] Q1. `POST /accounts/tokenize`: Does this endpoint have a replacement or planned sunset date that clients should know about?
 
 ## Evidence
 

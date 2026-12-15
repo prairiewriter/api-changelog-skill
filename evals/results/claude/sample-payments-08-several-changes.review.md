@@ -2,19 +2,20 @@ Internal: don't publish. Questions and evidence for changelog-claude.md.
 
 ## Questions for Engineering
 
-- [ ] Q1. `POST /refunds`: The endpoint is removed with no prior deprecation, and the spec names no replacement. `GET /refunds` remains, and the `RefundRequest` schema is still defined but no longer used by any operation. How should clients create refunds now? Is the removal intentional?
-- [ ] Q2. `GET /payments`: `limit` is now required, but the spec gives no default and doesn't say what happens to requests without it. What should we tell existing clients that omit `limit`?
-- [ ] Q3. `Payment` schema: `createdAt` is removed from the response with no replacement named. Is there another field or way to get the payment's creation time?
-- [ ] Q4. `GET /payments/{paymentId}`: The endpoint is marked `deprecated`, but the spec gives no replacement and no sunset date. What should clients use instead, and when will it be removed?
-- [ ] Q5. `GET /eval-added/status` and the `evalSortOrder` query parameter on `GET /payments`: The `eval` prefix in both names suggests test or evaluation additions. Should these be in the public changelog? Also, `GET /eval-added/status` defines no response body schema; is one planned?
-- [ ] Q6. `info` block: oasdiff reports that the API has breaking changes but `info.version` is still `1.0.0`. Should the version be bumped before release, and should the changelog carry a version number?
+- [ ] Q1. `POST /refunds`: The endpoint is removed without a prior deprecation, and the spec names no replacement. Is there another way for clients to create refunds? The `RefundRequest` schema is still defined but no longer used by any operation. Should it be removed too?
+- [ ] Q2. `GET /payments`: `limit` is now required. What should clients send to get the previous default behavior, and what does the server do with requests that omit it?
+- [ ] Q3. `Payment` schema: The spec gives no reason for removing `createdAt` and names no replacement. Is there a field clients should use instead?
+- [ ] Q4. `GET /payments/{paymentId}`: The spec marks this endpoint deprecated but gives no replacement and no sunset date. What should clients use instead, and when will it be removed?
+- [ ] Q5. `GET /eval-added/status`: The path starts with "eval", which looks like a test or internal endpoint. Should it be in the public changelog? Its `200` response has no schema; what does it return?
+- [ ] Q6. `GET /payments`: The `evalSortOrder` parameter name starts with "eval", which looks like a test or internal parameter. Should it be in the public changelog? What is the default sort order when it's omitted, and which field does it sort by?
+- [ ] Q7. API version: `info.version` is still `1.0.0` even though this revision has breaking changes. Will the version be bumped for this release?
 
 ## Evidence
 
-- `POST /refunds`: `error [api-removed-without-deprecation]`
-- `GET /payments` (`limit`): `error [request-parameter-became-required]`
-- `Payment` schema (`createdAt`): `info [response-optional-property-removed]` on `GET /payments` (200, `items/createdAt`), `POST /payments` (201), and `GET /payments/{paymentId}` (200). Listed as breaking because the style guide counts removed response fields as breaking.
-- `GET /eval-added/status`: `info [endpoint-added]`
-- `GET /payments` (`evalSortOrder`): `info [new-optional-request-parameter]`
-- `GET /payments/{paymentId}`: `info [endpoint-deprecated]`
-- `info`: `info [api-version-not-bumped]`. Not a client-facing change, so it isn't in the changelog; see Q6.
+- `POST /refunds`: `error [api-removed-without-deprecation]`. Confirmed: the `post` operation (`createRefund`) under `/refunds` is in before.yaml and not in after.yaml; `GET /refunds` remains.
+- `GET /payments` (`limit`): `error [request-parameter-became-required]`. Confirmed: `required: false` in before.yaml, `required: true` in after.yaml.
+- `Payment` schema (`createdAt`): `info [response-optional-property-removed]`, reported three times: `GET /payments` (`items/createdAt`, `200`), `POST /payments` (`201`), and `GET /payments/{paymentId}` (`200`). Confirmed: `createdAt` (string, date-time) is in the `Payment` schema in before.yaml and not in after.yaml. Listed as breaking because the style guide counts removed response fields as breaking.
+- `GET /eval-added/status`: `info [endpoint-added]`. Confirmed in after.yaml.
+- `GET /payments` (`evalSortOrder`): `info [new-optional-request-parameter]`. Confirmed in after.yaml, enum `asc`, `desc`.
+- `GET /payments/{paymentId}`: `info [endpoint-deprecated]`. Confirmed: `deprecated: true` added in after.yaml.
+- API version: `info [api-version-not-bumped]`. Not a client-facing change, so it's not in the changelog; see Q7.

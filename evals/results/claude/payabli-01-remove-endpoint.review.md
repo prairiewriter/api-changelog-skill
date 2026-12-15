@@ -2,11 +2,11 @@ Internal: don't publish. Questions and evidence for changelog-claude.md.
 
 ## Questions for Engineering
 
-- [ ] Q1. `GET /v2/templates/{uuid}/versions/{versionUuid}`: The spec gives no reason for the removal and names no replacement. The `Template` schema returned by `GET /v2/templates/{uuid}` still has `currentVersion` (a `TemplateVersion`) and `currentVersionUuid`, but that covers only the current version. Is there a supported way to retrieve an earlier version of a template? If `GET /v2/templates/{uuid}` is the replacement, can the changelog say so?
-- [ ] Q2. `GET /v2/templates/{uuid}/versions/{versionUuid}`: The endpoint was removed without first being marked `deprecated`. When does the removal take effect, and what do clients that still call it receive? The spec doesn't say.
-- [ ] Q3. `info.version`: oasdiff reports a breaking change but `info.version` is still `1.0.0` in both specs. Should the version be bumped, and should the changelog carry a version number or release date?
+- [ ] Q1. `GET /v2/templates/{uuid}/versions/{versionUuid}`: The spec gives no reason for the removal and names no replacement. `GET /v2/templates/{uuid}` still returns the `Template` schema, which includes `currentVersionUuid` and `currentVersion`, but that covers only the active version. How should clients retrieve a specific (non-current) template version now, if at all? Should the changelog point clients to `GET /v2/templates/{uuid}` for the current version?
+- [ ] Q2. `GET /v2/templates/{uuid}/versions/{versionUuid}`: The endpoint was removed without a prior deprecation. When does the removal take effect, and is there a grace period during which existing calls still work?
+- [ ] Q3. API version: The spec's `info.version` stays at `1.0.0` despite this breaking change. Should the version be bumped, and should the changelog entry carry a version number or date?
 
 ## Evidence
 
-- `GET /v2/templates/{uuid}/versions/{versionUuid}`: `error [api-path-removed-without-deprecation]`. Confirmed in the specs: the path (operationId `boardingTemplates_GetTemplateVersion`) is in before.yaml and absent from after.yaml. The `TemplateVersion` schema remains in after.yaml and is still referenced by `Template.currentVersion`.
-- `info`: `info [api-version-not-bumped]`. Not a client-facing change; left out of the changelog and raised as Q3.
+- `GET /v2/templates/{uuid}/versions/{versionUuid}`: `error [api-path-removed-without-deprecation]` in both `oasdiff changelog` and `oasdiff breaking`. Confirmed: the path (operationId `boardingTemplates_GetTemplateVersion`) is at line 13912 of before.yaml and absent from after.yaml. The `TemplateVersion` and `TemplateVersionServices` schemas remain in after.yaml, still referenced by `Template.currentVersion`.
+- API version: `info [api-version-not-bumped]` ("a breaking change was detected but the version is still `1.0.0`"). Not a client-facing change, so it's left out of the changelog and raised as Q3.

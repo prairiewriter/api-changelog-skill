@@ -2,7 +2,7 @@
 
 ## Questions for Engineering
 
-- [ ] Q1. `GET /eval-added/status`: The path contains `eval-added`, which looks evaluation-specific. Should this endpoint be included in the public changelog?
+- [ ] Q1. `GET /eval-added/status`: The path includes `eval-added`, which looks evaluation-specific. Should this endpoint be included in the public changelog?
 
 ## Evidence
 

@@ -2,11 +2,10 @@
 
 ## Questions for Engineering
 
-- [ ] Q1. `GET /customers/lookup`: The spec does not say why `errorsList` was removed or whether another field replaces it. Is there a replacement clients should use?
-- [ ] Q2. `GET /customers/lookup`: Should clients update handling for both `200` and `400` responses, given the property was removed from both response schemas?
+- [ ] Q1. `GET /customers/lookup`: Why was `errorsList` removed from the `200` and `400` responses, and is there a replacement clients should use?
 
 ## Evidence
 
-- `GET /customers/lookup` (`200` response): `info [response-optional-property-removed]`
-- `GET /customers/lookup` (`400` response): `info [response-optional-property-removed]`
-- Both removals are listed under Breaking changes because the style guide classifies removed response fields as breaking, although oasdiff reports each at `info` level.
+- `GET /customers/lookup`: `info [response-optional-property-removed]` on the `200` response.
+- `GET /customers/lookup`: `info [response-optional-property-removed]` on the `400` response.
+- Listed under Breaking changes because the style guide classifies removed response fields as breaking, although oasdiff reports both changes as info.

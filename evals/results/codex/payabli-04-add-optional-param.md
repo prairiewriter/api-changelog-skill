@@ -1,3 +1,3 @@
 ## New
 
-- `GET /Bill/approval/{idBill}/{approved}`: The optional `evalSortOrder` query parameter is available to specify the sort order (`asc` or `desc`).
+- `GET /Bill/approval/{idBill}/{approved}`: Adds the optional `evalSortOrder` query parameter, a string that accepts `asc` or `desc`.

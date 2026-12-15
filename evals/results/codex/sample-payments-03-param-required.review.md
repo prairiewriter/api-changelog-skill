@@ -1,8 +1,8 @@
-Internal: don't publish. Questions and evidence for changelog-codex.md.
+﻿Internal: don't publish. Questions and evidence for changelog-codex.md.
 
 ## Questions for Engineering
 
-- [ ] Q1. `GET /payments`: The breaking change is present while the API version remains `1.0.0`. Is a version update planned?
+- [ ] Q1. `GET /payments`: The API version remains `1.0.0` despite this breaking change. Should the API version be updated?
 
 ## Evidence
 

@@ -1,3 +1,3 @@
-## New
+﻿## New
 
-- `GET /payments`: Adds the optional `evalSortOrder` query parameter to sort results in `asc` or `desc` order.
+- `GET /payments`: The optional `evalSortOrder` query parameter is added. Its allowed values are `asc` and `desc`.

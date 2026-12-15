@@ -2,7 +2,7 @@
 
 ## Questions for Engineering
 
-- [ ] Q1. API version: oasdiff reports a breaking change while the spec remains at `1.0.0`. Is a version update planned?
+- [ ] Q1. `info` reports `api-version-not-bumped`: a breaking change was detected, but the API version remains `1.0.0`. Should the API version be updated?
 
 ## Evidence
 

@@ -2,10 +2,10 @@ Internal: don't publish. Questions and evidence for changelog-claude.md.
 
 ## Questions for Engineering
 
-- [ ] Q1. `GET /payments`: `limit` changed from optional to required, and the spec doesn't say why or what happens to a request that omits it. Should the changelog tell clients what response to expect without `limit`, and is there a date when this takes effect?
-- [ ] Q2. API version: oasdiff reports a breaking change, but `info.version` is still `1.0.0` in both specs. Will the version be bumped before release, and should the changelog name a version?
+- [ ] Q1. `GET /payments`: Neither spec declares a default for `limit`. What did the server return when `limit` was omitted before this change, and what happens now to requests that omit it? Clients need this to judge the impact.
+- [ ] Q2. `GET /payments`: oasdiff reports `info [api-version-not-bumped]`: this is a breaking change but `info.version` is still `1.0.0` in both specs, and the server URL is still `/v1`. Should the version be bumped, and is there an effective date or transition period to announce?
 
 ## Evidence
 
-- `GET /payments`: `error [request-parameter-became-required]` ("the `query` request parameter `limit` became required"). Confirmed in both specs: `required: false` in before.yaml, `required: true` in after.yaml. The schema (`integer`, `minimum: 1`, `maximum: 100`) is unchanged. This is the only line that differs between the two files.
-- API version: `info [api-version-not-bumped]` ("a breaking change was detected but the version is still `1.0.0`"). Not an API change, so it isn't in the changelog; raised as Q2.
+- `GET /payments`: `error [request-parameter-became-required]`: "the `query` request parameter `limit` became required". Confirmed in the specs: `required: false` in before.yaml, `required: true` in after.yaml; the schema (integer, `minimum: 1`, `maximum: 100`) is unchanged.
+- `info`: `info [api-version-not-bumped]`: "a breaking change was detected but the version is still `1.0.0`". Not a change to the API itself, so it isn't a changelog entry; raised as Q2.

@@ -1,10 +1,10 @@
-﻿## Breaking changes
+## Breaking changes
 
 - `GET /payments`: The `limit` query parameter is now required. Send `limit` with every request.
-- `POST /refunds`: The endpoint is removed.
-- `GET /payments`: The `createdAt` response field on each item is removed.
-- `POST /payments`: The `createdAt` response field is removed.
-- `GET /payments/{paymentId}`: The `createdAt` response field is removed.
+- `POST /refunds`: This endpoint has been removed.
+- `GET /payments`: The `createdAt` response field is removed from the `200` response.
+- `POST /payments`: The `createdAt` response field is removed from the `201` response.
+- `GET /payments/{paymentId}`: The `createdAt` response field is removed from the `200` response.
 
 ## New
 
@@ -13,5 +13,4 @@
 
 ## Deprecated
 
-- `GET /payments/{paymentId}`: The endpoint is deprecated.
-
+- `GET /payments/{paymentId}`: This endpoint is deprecated.

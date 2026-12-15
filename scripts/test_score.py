@@ -80,6 +80,12 @@ class Scoring(unittest.TestCase):
         _, cells = self.row()
         self.assertEqual(cells[2], "not run")
 
+    def test_quota_stop_is_not_run(self):
+        self.log("You've hit your 5-hour limit \u00b7 resets 12:20pm")
+        _, cells = self.row()
+        self.assertEqual(cells[2], "not run")
+        self.assertIn("ran out of quota", cells[3])
+
     def test_ran_without_changelog_fails(self):
         self.log()
         self.write("changelog-claude.review.md", REVIEW)

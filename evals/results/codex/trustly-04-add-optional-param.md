@@ -1,3 +1,3 @@
 ## New
 
-- `GET /countries`: The optional `evalSortOrder` query parameter sets the sort order to `asc` or `desc`.
+- `GET /countries`: Adds the optional `evalSortOrder` query parameter to sort results in ascending (`asc`) or descending (`desc`) order.

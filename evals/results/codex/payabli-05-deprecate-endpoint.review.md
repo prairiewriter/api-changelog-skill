@@ -2,7 +2,7 @@ Internal: don't publish. Questions and evidence for changelog-codex.md.
 
 ## Questions for Engineering
 
-- [ ] Q1. `POST /Bill/approval/{idBill}`: The revised spec marks this endpoint deprecated but gives no sunset date or replacement. Is there a recommended replacement or timeline to communicate?
+- [ ] Q1. `POST /Bill/approval/{idBill}`: Does a replacement endpoint exist, and is there a planned sunset date? Neither is specified in the revision.
 
 ## Evidence
 

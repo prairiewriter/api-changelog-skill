@@ -1,4 +1,4 @@
-Internal: don't publish. Questions and evidence for changelog-codex.md.
+﻿Internal: don't publish. Questions and evidence for changelog-codex.md.
 
 ## Questions for Engineering
 
@@ -6,5 +6,4 @@ No open questions.
 
 ## Evidence
 
-- No API changes reported by `oasdiff changelog` or `oasdiff breaking` (oasdiff 1.35.0).
-- `GET /payments`: `oasdiff diff` reports only a description change, which is documentation-only and excluded under the changelog instructions.
+oasdiff 1.35.0 reported no API changes and no breaking changes. Its output notes that the specs are different and recommends `oasdiff diff` to inspect structural differences; no API changes were reported for the changelog.

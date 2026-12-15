@@ -6,4 +6,4 @@ No open questions.
 
 ## Evidence
 
-- `POST /Bill/approval/{idBill}`: The description wording changed only; omitted as documentation-only per the changelog rules. `oasdiff changelog` reported no API changes.
+- oasdiff 1.35.0 reported 0 API changes and 0 breaking changes. `oasdiff diff` reported one description change on `POST /Bill/approval/{idBill}`; excluded as documentation-only.

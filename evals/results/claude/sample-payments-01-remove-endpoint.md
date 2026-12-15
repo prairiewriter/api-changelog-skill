@@ -1,3 +1,3 @@
 ## Breaking changes
 
-- `POST /refunds`: This endpoint is removed. Remove calls to `POST /refunds` from your integration.
+- `POST /refunds`: This endpoint is removed. Stop sending requests to `POST /refunds`.

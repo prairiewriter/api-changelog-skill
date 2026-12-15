@@ -1,1 +1,1 @@
-﻿No API changes found between these versions.
+No API changes found between these versions.

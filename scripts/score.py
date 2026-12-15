@@ -74,6 +74,8 @@ unknown_names = tool.unknown_names
 
 
 MISPLACED = "[run-evals] The agent saved"
+# The same patterns run-evals.ps1 uses to stop when an agent runs out of quota.
+QUOTA = re.compile(r"usage limit|rate limit|hit your .*limit|limit .* resets|quota|RESOURCE_EXHAUSTED", re.I)
 
 def coverage_notes(changelog, review, before, after):
     """The skill's own coverage and name checks, as short notes.
@@ -229,7 +231,10 @@ def main(agent):
             notes.append("saved in the wrong folder (recovered)")
 
         if not result.exists():
-            if log.exists():
+            if log.exists() and QUOTA.search(read(log)[0]):
+                missing += 1
+                rows.append((case, answer["title"], "not run", "stopped: the agent ran out of quota"))
+            elif log.exists():
                 # The agent ran but wrote no changelog. That's a fail, not "not run".
                 ran += 1
                 if review.exists():

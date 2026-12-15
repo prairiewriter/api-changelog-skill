@@ -54,6 +54,9 @@ jobs:
       - name: Test the scoring script
         run: python scripts/test_score.py
 
+      - name: Test the review packet script
+        run: python scripts/test_review_packet.py
+
       # Includes a test against the real oasdiff output for a built case.
       - name: Test the skill's prepare and check script
         run: python scripts/test_tool.py
@@ -93,8 +96,9 @@ jobs:
           if ($failed) { exit 1 }
           Write-Host "All PowerShell scripts parse."
 
-      - name: Test the render and scoring scripts on Windows
+      - name: Test the Python scripts on Windows
         run: |
           python scripts/test_render.py
           python scripts/test_score.py
           python scripts/test_tool.py
+          python scripts/test_review_packet.py

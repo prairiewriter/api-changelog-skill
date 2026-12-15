@@ -295,5 +295,44 @@ class RealOasdiff(unittest.TestCase):
         self.assertEqual(match[0]["path"], answer["must_mention"][0])
 
 
+class Claims(unittest.TestCase):
+    def kinds(self, line):
+        found = tool.claims("## Breaking changes\n\n" + line + "\n")
+        return found[0][1] if found else []
+
+    def test_plain_spec_fact_is_not_flagged(self):
+        self.assertEqual(self.kinds(CHANGELOG.splitlines()[-1]), [])
+
+    def test_may_be_rejected_is_behavior(self):
+        self.assertEqual(self.kinds("- `POST /a`: Now required. Requests without it may now be rejected."), ["behavior"])
+
+    def test_may_alone_is_not_a_date(self):
+        self.assertNotIn("date", self.kinds("- `GET /a`: Clients may need to update."))
+
+    def test_real_dates_and_versions(self):
+        self.assertIn("date", self.kinds("- `GET /a`: Removed on March 31, 2027."))
+        self.assertIn("date", self.kinds("- `GET /a`: Sunset is 2027-03-31."))
+        self.assertIn("version", self.kinds("- `GET /a`: Removed in v3."))
+        self.assertEqual(self.kinds("- `GET /a`: Deprecated. Removed in May 2027."), ["date"])
+
+    def test_reason_migration_and_response_content(self):
+        self.assertEqual(self.kinds("- `GET /a`: Removed because it was slow. Use `GET /b` instead."), ["reason", "migration"])
+        self.assertEqual(self.kinds("- `GET /status`: New endpoint. Returns the service status."), ["response content"])
+
+    def test_code_spans_are_ignored(self):
+        self.assertEqual(self.kinds("- `GET /v2/errors`: The `willExpire` field is added."), [])
+
+    def test_headings_are_skipped(self):
+        self.assertEqual(tool.claims("# Changelog for v1.2.0\n\n## Breaking changes\n"), [])
+
+    def test_command_never_fails(self):
+        with tempfile.TemporaryDirectory() as d:
+            cl = Path(d) / "changelog.md"
+            cl.write_text("## New\n\n- `GET /a`: New endpoint. Returns a list.\n", encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(tool.main(["claims", str(cl)]), 0)
+            self.assertIn("Line 3 (response content)", out.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -87,13 +87,32 @@ The scorer counts a run as FAIL when the agent ran but wrote no changelog, and a
 
 ### Review a sample by hand
 
-The automatic checks don't judge whether each sentence is right. Review a sample of cases yourself. To build a review packet for each case in the default sample of 10, run:
+The automatic checks don't judge whether each sentence is right. Review a sample of cases yourself. To build a review packet for each case in the default sample of 6, run:
 
 ```powershell
 python scripts\review_packet.py
 ```
 
-Each packet, in `evals\review\`, has what changed in the specs, oasdiff's output, the changelog, the review file, every name in code format marked as found or not found in the specs, and a checklist. Record your verdict in the Writer review column of `results\AGENT\scores.md`. The packets contain lines from the specs, so they aren't committed.
+The default sample has one case of each kind, from both agents and all three specs, and two several-changes cases. To review other cases, name them, such as `python scripts\review_packet.py claude:trustly-05-deprecate-endpoint`.
+
+Each packet, in `evals\review\`, reads from top to bottom:
+
+1. Three questions to answer: is every change in the changelog, is each in the right section, and does any sentence say something the specs don't? Then a Verdict line.
+2. What the scripts already checked, so you don't check it again: coverage, leaks, the review file's format, names in code format, and whether the review file's evidence matches oasdiff.
+3. The sentences to check: the lines that make a claim a spec rarely states.
+4. Each change that oasdiff found, followed by only the changelog entries about it.
+5. Any changelog entry that matches no change, which may be invented.
+6. The full changelog, review file, oasdiff output, and spec diff, folded away for reference.
+
+Write your verdict on the packet's Verdict line, starting with pass, minor, or fail, such as `Verdict: minor: says requests "may be rejected"`. Then, to copy every verdict into the Writer review column of `results\AGENT\scores.md`, run:
+
+```powershell
+python scripts\review_packet.py --collect
+```
+
+Then build the report again. The script doesn't rebuild a packet that already has a verdict, so your work isn't overwritten. The packets contain lines from the specs, so they aren't committed.
+
+The first packets put a long spec diff above the changelog, with a six-item checklist, and reviewing them meant scrolling back and forth and guessing. The current layout came from that attempt.
 
 ### Grade the changelogs
 
@@ -139,7 +158,7 @@ To use Antigravity CLI as a grader, first allow the `read_file(*)` rule in its p
 
 ## Add a writer review
 
-Graders can be wrong. To record your own verdict on a changelog, edit the Writer review column in `results/AGENT/scores.md`. Start the review with pass, minor, or fail, such as `minor: past tense in the entry`. The report uses your verdict instead of the graders' verdicts. The scorer keeps your reviews when you run it again.
+Graders can be wrong. To record your own verdict on a changelog, use a review packet and `--collect`, or edit the Writer review column in `results/AGENT/scores.md`. Start the review with pass, minor, or fail, such as `minor: past tense in the entry`. The report uses your verdict instead of the graders' verdicts. The scorer keeps your reviews when you run it again.
 
 A writer review covers whether the changelog matches the specs: the right change, in the right section, worded as the style guide asks, with nothing invented. It doesn't settle how the API behaves or whether the spec is right. Those questions belong to the engineers who own the spec. The skill lists them in the review file next to each changelog. (In the results from the tested version, they're in the changelog's Needs review section.)
 

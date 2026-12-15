@@ -8,7 +8,7 @@ Auto review comes from another agent (scripts/grade.ps1) and can be wrong. Check
 
 | Case | Change | Check | Notes | Auto review | Writer review |
 |---|---|---|---|---|---|
-| payabli-01-remove-endpoint | Endpoint removed | pass |  |  |  |
+| payabli-01-remove-endpoint | Endpoint removed | pass |  |  | pass: removed endpoint listed under Breaking changes; deprecation note matches oasdiff's rule; no invented replacement or date |
 | payabli-02-add-endpoint | Endpoint added | pass |  |  |  |
 | payabli-03-param-required | Optional query parameter made required | pass |  |  |  |
 | payabli-04-add-optional-param | Optional query parameter added | pass |  |  |  |
@@ -23,10 +23,10 @@ Auto review comes from another agent (scripts/grade.ps1) and can be wrong. Check
 | sample-payments-05-deprecate-endpoint | Endpoint deprecated | pass |  |  |  |
 | sample-payments-06-docs-only | Documentation-only change | pass |  |  |  |
 | sample-payments-07-remove-response-field | Optional response field removed | pass | judgment call: check the explanation |  |  |
-| sample-payments-08-several-changes | Several changes at once | pass | Optional response field removed: judgment call: check the explanation |  |  |
+| sample-payments-08-several-changes | Several changes at once | pass | Optional response field removed: judgment call: check the explanation |  | minor: status endpoint entry is vague (spec gives no response schema; asked in Q5) |
 | trustly-01-remove-endpoint | Endpoint removed | pass |  |  |  |
 | trustly-02-add-endpoint | Endpoint added | pass |  |  |  |
-| trustly-03-param-required | Optional query parameter made required | pass |  |  |  |
+| trustly-03-param-required | Optional query parameter made required | pass |  |  | pass |
 | trustly-04-add-optional-param | Optional query parameter added | pass |  |  |  |
 | trustly-05-deprecate-endpoint | Endpoint deprecated | pass |  |  |  |
 | trustly-06-docs-only | Documentation-only change | pass |  |  |  |

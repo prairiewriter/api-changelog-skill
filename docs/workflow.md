@@ -192,6 +192,14 @@ The skill writes three files:
 
 The writer checks whether the draft matches both versions of the spec. Whether the API itself is right is a question for Engineering.
 
+Start with the sentences that most often go beyond the spec. To list them, run:
+
+```sh
+python .claude/skills/api-changelog/scripts/changelog_tool.py claims changelog-draft.md
+```
+
+It lists every line that claims something a spec rarely states: how the server behaves, what a response contains, a reason, a migration step, a date, or a version. Keep each line only if the spec states it or Engineering confirms it. The list is keyword-based, so it can miss a claim worded another way, and it flags some sentences that are fine. It never fails; it only tells you where to look first.
+
 To have the facts next to the draft, run oasdiff yourself:
 
 ```sh
@@ -235,6 +243,7 @@ python SKILL_PATH/scripts/render_changelog.py changelog-draft.md
 
 The script writes `changelog-draft.html`, a single file with the stylesheet embedded. Before it renders, it checks that nothing internal can be published:
 
+- The review file exists next to the changelog and has a questions heading. Without it, the script can't tell whether the questions were answered.
 - Every question in the review file is checked.
 - The changelog has no Needs review or Questions section.
 - The changelog doesn't mention oasdiff or quote an oasdiff rule.
@@ -279,7 +288,7 @@ To make sure that the review happens, set up these safeguards:
 
 ## Tell the docs team when the spec changes
 
-Writers often don't hear about a spec change until after the release. You can fix that without an agent, an API key, or any cost:
+Writers often don't hear about a spec change until after the release. You can fix that without an agent or an API key. In a public repository, GitHub Actions runs are free; in a private repository, each run uses Actions minutes from your plan:
 
 - **Ask the docs team to review spec changes.** Add a rule to your repository's `CODEOWNERS` file so that GitHub asks the docs team to review every pull request that changes the spec. For example, `/openapi.yaml @your-org/docs` asks the `docs` team. Replace the path and the team with yours.
 - **Show what changed.** Copy [`.github/workflows/spec-change-alert.yml`](../.github/workflows/spec-change-alert.yml) from this repository to your API repository's `.github/workflows/` folder, and change `SPEC` and the path under `paths` to your spec. On each pull request that changes the spec, it runs oasdiff, shows the changes in the pull request's checks, and warns if any change is breaking.

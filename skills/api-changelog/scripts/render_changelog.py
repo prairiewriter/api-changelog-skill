@@ -9,6 +9,9 @@ review file is internal and is never rendered.
 
 Before it renders, the script checks that nothing internal can be published:
 
+- The review file exists, next to the changelog, and has a questions
+  heading. Without it, the script can't tell whether the questions were
+  answered, so it doesn't render.
 - Every question in the review file is answered: under any heading that
   mentions questions, each list item must start with a checked box, "[x]".
   An item with an empty box, or with no box at all, counts as open.
@@ -84,10 +87,18 @@ def open_questions(review_text):
     return found
 
 
+QUESTIONS_HEADING = re.compile(r"^#{1,6}\s+.*question", re.I | re.M)
+
+
 def problems(changelog_text, review_text):
-    """Return the reasons the changelog can't be published yet."""
+    """Return the reasons the changelog can't be published yet.
+
+    review_text is None when only the changelog is checked; main() reports
+    a missing review file itself."""
     found = []
     if review_text is not None:
+        if not QUESTIONS_HEADING.search(review_text):
+            found.append("The review file has no questions heading, so open questions can't be checked.")
         for q in open_questions(review_text):
             found.append("Open question in the review file: " + q[:120])
     for m in INTERNAL_HEADING.finditer(changelog_text):
@@ -288,10 +299,11 @@ def main(argv=None):
     text = read_text(args.changelog)
     rpath = review_path(args.changelog)
     review = read_text(rpath) if rpath.is_file() else None
-    if review is None:
-        print(f"Note: no review file at {rpath}. Rendering without checking for open questions.", file=sys.stderr)
 
     found = problems(text, review)
+    if review is None:
+        found.insert(0, f"No review file at {rpath}. The skill writes it next to the changelog; "
+                        "without it, open questions can't be checked.")
     if found and not args.draft:
         print("Not rendered. Fix these first, or use --draft to preview:", file=sys.stderr)
         for p in found:

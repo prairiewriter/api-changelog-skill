@@ -4,6 +4,7 @@
     python changelog_tool.py prepare BASE REVISION --changelog OUT.md
     python changelog_tool.py prepare --base-ref TAG REVISION --changelog OUT.md
     python changelog_tool.py check OUT.md
+    python changelog_tool.py claims OUT.md
 
 doctor   Checks the setup: Python, oasdiff and its version, git, and where the
          skill is installed. Says what to fix.
@@ -15,6 +16,11 @@ check    Checks the changelog and its review file against the facts: both
          nothing internal is in the changelog, every change oasdiff found is
          in the changelog or the review file, and every name in code format
          exists in the specs. Exits with status 1 if anything fails.
+claims   Lists the changelog's sentences that make a claim a spec rarely
+         supports: how the server behaves, what a response contains, a
+         reason, a migration step, a date, or a version. It's a reading list for the reviewers, not a
+         check: it never fails. Each listed sentence stays only if the spec
+         states it or Engineering confirms it.
 
 The facts file and the review file are internal. Don't publish them.
 Only the Python standard library is used.
@@ -174,6 +180,44 @@ def review_format_problems(text):
     if not any("evidence" in h for h in headings):
         problems.append("The review file has no \"Evidence\" heading.")
     return problems
+
+
+# --- claims for a person to confirm ----------------------------------------
+# The style guide asks for what the spec says, not what the server will do.
+# These patterns find sentences that may go further. They're deliberately
+# broad: a false positive costs a reviewer a few seconds; a miss can publish
+# an invented claim.
+
+MONTHS = r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
+CLAIM_KINDS = [
+    ("behavior", re.compile(r"\b(will|may(?!\s+\d)|might|could|would|reject(?:s|ed)?|fail(?:s|ed|ure)?|errors?|break(?:s)?|broken"
+                            r"|stop(?:s|ped)? working|still work(?:s)?|continue(?:s)? to|no longer (?:work|accept|return|serve)\w*"
+                            r"|silently|ignored?)\b", re.I)),
+    ("response content", re.compile(r"\breturn(?:s|ed)?\b", re.I)),
+    ("reason", re.compile(r"\b(because|due to|in order to|so that|to improve|for security)\b", re.I)),
+    ("migration", re.compile(r"\b(instead|replaced by|replacement|migrate|migration|switch to|upgrade)\b", re.I)),
+    ("date", re.compile(r"\b(?:" + MONTHS + r"\s+\d{1,2}(?:,\s*\d{4})?|\d{1,2}\s+" + MONTHS + r"|" + MONTHS + r"\s+\d{4}"
+                        r"|\d{4}-\d{2}-\d{2}|Q[1-4]\s*\d{4}|sunset|end[- ]of[- ]life)\b", re.I)),
+    ("version", re.compile(r"\b(?:v\d+(?:\.\d+)*|\d+\.\d+\.\d+)\b")),
+]
+
+
+def claims(changelog_text):
+    """Return [(line_number, kinds, text)] for lines whose prose makes a claim
+    a spec rarely states. Text in code format is ignored, so a field named
+    `error` or a path with a version isn't flagged. Headings are skipped."""
+    found = []
+    for n, line in enumerate(changelog_text.splitlines(), 1):
+        if not line.strip() or HEADING.match(line):
+            continue
+        prose = CODE_SPAN.sub(" ", line)
+        kinds = [kind for kind, pattern in CLAIM_KINDS if pattern.search(prose)]
+        # "may" is also a month: it's a date only when a number follows it.
+        if "date" in kinds and not dict(CLAIM_KINDS)["date"].search(re.sub(r"\bmay\b(?!\s+\d)", " ", prose, flags=re.I)):
+            kinds.remove("date")
+        if kinds:
+            found.append((n, kinds, line.strip()))
+    return found
 
 
 # --- verification, shared with the eval scoring ----------------------------
@@ -371,6 +415,22 @@ def cmd_check(args):
     return 0
 
 
+def cmd_claims(args):
+    changelog = Path(args.changelog)
+    if not changelog.is_file():
+        print(f"No changelog at {changelog}.", file=sys.stderr)
+        return 2
+    found = claims(read(changelog)[0])
+    if not found:
+        print(f"No sentences in {changelog} make a claim about behavior, response content, reasons, migration, dates, or versions.")
+        return 0
+    print(f"{len(found)} lines in {changelog} make a claim that a spec rarely states. "
+          "Keep each only if the spec states it or Engineering confirms it:\n")
+    for n, kinds, text in found:
+        print(f"  Line {n} ({', '.join(kinds)}): {text}")
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Deterministic helpers for the api-changelog skill.")
     sub = ap.add_subparsers(dest="command", required=True)
@@ -382,8 +442,10 @@ def main(argv=None):
     p.add_argument("--changelog", default="changelog-draft.md", help="where the changelog will be saved")
     c = sub.add_parser("check", help="check the changelog and review file")
     c.add_argument("changelog")
+    k = sub.add_parser("claims", help="list sentences for the reviewers to confirm")
+    k.add_argument("changelog")
     args = ap.parse_args(argv)
-    return {"doctor": cmd_doctor, "prepare": cmd_prepare, "check": cmd_check}[args.command](args)
+    return {"doctor": cmd_doctor, "prepare": cmd_prepare, "check": cmd_check, "claims": cmd_claims}[args.command](args)
 
 
 if __name__ == "__main__":

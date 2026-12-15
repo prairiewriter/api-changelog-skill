@@ -28,7 +28,6 @@ The skill relies on oasdiff to find the changes. The oasdiff tool can write a ch
 - **Judgment about what breaks clients**: oasdiff rates some changes as `info` even though they break any client that depends on them.
 - **Entries that a developer can act on**: the entries are grouped the way your changelog is, in your team's style.
 - **Questions instead of guesses**: when the spec doesn't say something that a developer needs, the skill asks.
-- **Less noise**: the skill leaves out documentation-only edits.
 
 The following example comes from one of the test cases, where an optional `createdAt` field was removed from the `Payment` schema. Here's what oasdiff reports, with file paths removed:
 

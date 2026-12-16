@@ -215,6 +215,7 @@ The repository contains the following files and folders:
 | `skills/api-changelog/assets/changelog.css` | The stylesheet for the rendered changelog. Edit its variables for your branding. |
 | `docs/workflow.md` | How to use the skill in a release, on macOS, Linux, or Windows. |
 | `docs/working-with-the-agent.md` | Real examples of how I worked with the agent while building the skill. |
+| `AGENTS.md`, `CLAUDE.md` | Instructions for agents that change this repository, including a security review whenever a tool is added or upgraded. |
 | `examples/sample-release/` | A sample changelog that the skill wrote, with both versions of the spec. |
 | `evals/` | The tests: how to run them, the grader prompt, the results, and the report. |
 | `scripts/setup.ps1` | Test setup on Windows: downloads oasdiff and the public specs, and builds the cases. |

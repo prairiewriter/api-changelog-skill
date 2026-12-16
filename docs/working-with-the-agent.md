@@ -46,3 +46,13 @@ December 2026. The agent's first version of my presentation told the story from 
 > The skill is intended to inform technical writers (not developers) of changes in an OpenAPI spec.
 
 The audience for the changelog is developers. The person the skill works for is the writer, who often isn't told what changed. The presentation and the README now start from that.
+
+## Example 5: I asked the security question
+
+December 2026. After weeks of work on the skill, its scripts, and two CI workflows that install oasdiff, I asked:
+
+> Is oasdiff widely used? Are there any security concerns?
+
+The agent hadn't raised security once. When it looked, it found three advisories published in 2026: two in the oasdiff command-line tool, where a spec could make oasdiff follow a `$ref` to a local file or an internal address even when told not to, and one in the oasdiff GitHub Action, which this repository doesn't use. Checking the repository against them showed three gaps. The skill accepted oasdiff versions that were affected. oasdiff follows external references by default, and the alert workflow ran it on pull requests. And CI installed oasdiff by piping a script from a branch.
+
+I had the agent fix all three. The skill now requires oasdiff 1.35.0 or later, turns off external references unless a person says they trust both specs, and the workflows install a pinned release checked against its published checksum. I also added [AGENTS.md](../AGENTS.md), so any agent that changes this repository checks for advisories whenever it touches a tool, and raises security risks without being asked.

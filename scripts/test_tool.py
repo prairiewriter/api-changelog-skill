@@ -87,12 +87,18 @@ class Workflow(unittest.TestCase):
         self.output = RECORDED
 
         real_run = self.saved[1]
+        self.version = "oasdiff version 1.35.0\n"
+        self.calls = []
+        self.fail_with = None
 
         def fake_run(cmd):
             if cmd[0] == "git":
                 return real_run(cmd)  # --base-ref tests use a real temporary repository
             if cmd[1] == "--version":
-                return 0, "oasdiff version 1.35.0\n", ""
+                return 0, self.version, ""
+            self.calls.append(cmd)
+            if self.fail_with:
+                return 123, "", self.fail_with
             return 0, self.output, ""
         tool.run = fake_run
 
@@ -118,6 +124,51 @@ class Workflow(unittest.TestCase):
         self.assertEqual(facts["oasdiff_version"], "1.35.0")
         self.assertEqual(facts["changes"][0]["path"], "/accounts/tokenize")
         self.assertIn("1 API changes", out)
+
+    def test_external_refs_off_by_default(self):
+        self.assertEqual(self.prepare()[0], 0)
+        self.assertEqual(len(self.calls), 2)
+        for cmd in self.calls:
+            self.assertIn("--allow-external-refs=false", cmd)
+        facts = json.loads(tool.facts_path(self.changelog).read_text(encoding="utf-8"))
+        self.assertFalse(facts["external_refs_allowed"])
+
+    def test_external_refs_only_when_asked(self):
+        code, out = quiet(tool.main, ["prepare", str(self.d / "before.yaml"), str(self.d / "after.yaml"),
+                                      "--changelog", str(self.changelog), "--allow-external-refs"])
+        self.assertEqual(code, 0, out)
+        for cmd in self.calls:
+            self.assertNotIn("--allow-external-refs=false", cmd)
+        facts = json.loads(tool.facts_path(self.changelog).read_text(encoding="utf-8"))
+        self.assertTrue(facts["external_refs_allowed"])
+
+    def test_external_ref_error_explains_the_option(self):
+        self.fail_with = 'Error: failed to load base spec from "a.yaml": encountered disallowed external reference: "s.yaml#/X"'
+        code, out = self.prepare()
+        self.assertEqual(code, 2)
+        self.assertIn("--allow-external-refs", out)
+        self.assertIn("trust both specs", out)
+        self.assertFalse(tool.facts_path(self.changelog).exists())
+
+    def test_old_oasdiff_is_refused(self):
+        self.version = "oasdiff version 1.34.0\n"
+        code, out = self.prepare()
+        self.assertEqual(code, 2)
+        self.assertIn("1.35.0 or later", out)
+        self.assertEqual(self.calls, [])
+
+    def test_unknown_oasdiff_version_is_refused(self):
+        self.version = "something unexpected\n"
+        code, out = self.prepare()
+        self.assertEqual(code, 2)
+        self.assertIn("Couldn't read the version", out)
+        self.assertEqual(self.calls, [])
+
+    def test_doctor_fails_on_old_oasdiff(self):
+        self.version = "oasdiff version 1.18.0\n"
+        code, out = quiet(tool.main, ["doctor"])
+        self.assertEqual(code, 1)
+        self.assertIn("too old", out)
 
     def test_good_output_passes(self):
         self.prepare()
@@ -293,6 +344,29 @@ class RealOasdiff(unittest.TestCase):
         self.assertTrue(match, f"parsed: {changes}")
         self.assertEqual(match[0]["level"], "error")
         self.assertEqual(match[0]["path"], answer["must_mention"][0])
+
+
+@unittest.skipUnless(shutil.which("oasdiff"), "needs oasdiff")
+class RealExternalRefs(unittest.TestCase):
+    """Confirms the installed oasdiff refuses a $ref to another file unless asked."""
+
+    SPEC = ("openapi: 3.0.3\ninfo: {title: t, version: '1'}\npaths:\n  /x:\n    get:\n      responses:\n"
+            "        '200':\n          description: ok\n          content:\n            application/json:\n"
+            "              schema:\n                $ref: 'schemas.yaml#/Thing'\n")
+
+    def test_refused_then_allowed(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            for name in ("before.yaml", "after.yaml"):
+                (d / name).write_text(self.SPEC, encoding="utf-8")
+            (d / "schemas.yaml").write_text("Thing:\n  type: object\n", encoding="utf-8")
+            changelog = d / "changelog.md"
+            args = ["prepare", str(d / "before.yaml"), str(d / "after.yaml"), "--changelog", str(changelog)]
+            code, out = quiet(tool.main, args)
+            self.assertEqual(code, 2, out)
+            self.assertIn("--allow-external-refs", out)
+            code, out = quiet(tool.main, args + ["--allow-external-refs"])
+            self.assertEqual(code, 0, out)
 
 
 class Claims(unittest.TestCase):

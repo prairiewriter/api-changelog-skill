@@ -13,9 +13,18 @@ $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
 # 1. oasdiff
+# A pinned release, checked against the checksums published with it.
 $oasdiffVersion = "1.35.0"
+$oasdiffSha256 = @{
+    "amd64" = "5cdea2b64bd083d16dff19dba3aae011a0b7388ab33df81051cfc76800bf73e0"
+    "arm64" = "da981a1d29092d43e692e65f90c5ce90232849e2aa9a7c1e417bd85108e58d98"
+}
 $tools = Join-Path $root "tools"
 $oasdiff = Join-Path $tools "oasdiff.exe"
+if ((Test-Path $oasdiff) -and -not ((& $oasdiff --version) -match [regex]::Escape($oasdiffVersion))) {
+    Write-Host "Replacing $oasdiff with version $oasdiffVersion."
+    Remove-Item $oasdiff
+}
 if (-not (Test-Path $oasdiff)) {
     New-Item -ItemType Directory -Force $tools | Out-Null
     $arch = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "arm64" } else { "amd64" }
@@ -23,6 +32,11 @@ if (-not (Test-Path $oasdiff)) {
     $archive = Join-Path $tools "oasdiff.tar.gz"
     Write-Host "Downloading oasdiff $oasdiffVersion..."
     Invoke-WebRequest $url -OutFile $archive
+    $hash = (Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+    if ($hash -ne $oasdiffSha256[$arch]) {
+        Remove-Item $archive
+        throw "The oasdiff download doesn't match its published checksum. Not installed."
+    }
     tar -xzf $archive -C $tools
     Remove-Item $archive
 }

@@ -114,7 +114,7 @@ Setup consists of installing oasdiff and Python, and copying one folder. The rea
 
 To start using the skill, do the following:
 
-1. Install oasdiff version 1.15.0 or later, and Python 3.8 or later. On macOS, run `brew install oasdiff`. For Linux and Windows, see [Install oasdiff](docs/workflow.md#install-oasdiff).
+1. Install oasdiff version 1.35.0 or later, and Python 3.8 or later. Earlier versions of oasdiff have security flaws, so the scripts refuse them. On macOS, run `brew install oasdiff`. For Linux and Windows, see [Install oasdiff](docs/workflow.md#install-oasdiff).
 2. Copy the `skills/api-changelog/` folder into your project: to `.claude/skills/api-changelog/` for Claude Code, or to `.agents/skills/api-changelog/` for Codex CLI.
 3. Check the setup. From your project's root folder, run `python .claude/skills/api-changelog/scripts/changelog_tool.py doctor` (or the `.agents` path for Codex CLI). It says what's missing and how to fix it.
 4. In the folder that you copied, edit `references/changelog-style.md` to match your changelog: the sections, how entries are worded, and what counts as breaking.
@@ -179,6 +179,10 @@ The tests also found problems that reading the output wouldn't have:
 
 I built the skill with Claude, in chat and in Claude Code. The agent wrote much of the code and the first drafts. I set the goals, asked for criticism, checked its claims against the tools, and decided what shipped. For real examples of those sessions, see [How I worked with the agent](docs/working-with-the-agent.md).
 
+## Security
+
+The skill turns off oasdiff's external references by default, requires oasdiff 1.35.0 or later, and never uploads specs. The alert workflow pins its actions and checks oasdiff's checksum. For details, see [Security](docs/workflow.md#security).
+
 ## Limitations
 
 The skill and its tests have these limitations:
@@ -211,6 +215,7 @@ The repository contains the following files and folders:
 | `skills/api-changelog/assets/changelog.css` | The stylesheet for the rendered changelog. Edit its variables for your branding. |
 | `docs/workflow.md` | How to use the skill in a release, on macOS, Linux, or Windows. |
 | `docs/working-with-the-agent.md` | Real examples of how I worked with the agent while building the skill. |
+| `AGENTS.md`, `CLAUDE.md` | Instructions for agents that change this repository, including a security review whenever a tool is added or upgraded. |
 | `examples/sample-release/` | A sample changelog that the skill wrote, with both versions of the spec. |
 | `evals/` | The tests: how to run them, the grader prompt, the results, and the report. |
 | `scripts/setup.ps1` | Test setup on Windows: downloads oasdiff and the public specs, and builds the cases. |

@@ -88,7 +88,7 @@ def run_oasdiff(before, after):
     exe = oasdiff()
     if not exe:
         return "(oasdiff not found. Run scripts/setup.ps1, or add oasdiff to your PATH.)", False
-    result = subprocess.run([exe, "changelog", str(before), str(after), "--format", "text"],
+    result = subprocess.run([exe, "changelog", str(before), str(after), "--format", "text", tool.NO_EXTERNAL_REFS],
                             capture_output=True, text=True, encoding="utf-8", errors="replace")
     return (result.stdout + result.stderr).strip() or "(no output)", result.returncode == 0
 

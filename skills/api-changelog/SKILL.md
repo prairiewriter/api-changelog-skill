@@ -2,7 +2,7 @@
 name: api-changelog
 description: Drafts API changelog entries from two versions of an OpenAPI spec, and writes the questions for Engineering in a separate review file. Use when asked to write release notes or a changelog for API changes, compare two OpenAPI files, or find what changed or what breaks between spec versions. Runs oasdiff for the facts and lists anything it couldn't verify.
 license: MIT
-compatibility: Requires the oasdiff CLI (v1.15.0 or later for OpenAPI 3.1) and read access to both spec files. Python 3.8 or later runs the checks and the HTML render.
+compatibility: Requires the oasdiff CLI (v1.35.0 or later, for security fixes) and read access to both spec files. Python 3.8 or later runs the checks and the HTML render.
 ---
 
 # API changelog
@@ -39,7 +39,7 @@ The goal is a changelog with nothing the specs don't support, and a review file 
 
    Use the path the user asked for, or `changelog-draft.md`. On some systems the command is `python3` or `py`. The script checks oasdiff and its version, refuses Swagger 2.0 specs, runs `oasdiff changelog` and `oasdiff breaking` with `--format text`, and saves the facts next to the changelog. It prints oasdiff's output and the exact paths to write. Work from that output.
 
-   If prepare reports an error, stop and show the user the error. Don't write a changelog from a failed run, and don't try to diff the files by reading them.
+   If prepare reports an error, stop and show the user the error. Don't write a changelog from a failed run, and don't try to diff the files by reading them. If the error is that a spec refers to another file or a URL, ask the user whether they trust both specs. Add `--allow-external-refs` only if they say yes.
 
    If Python isn't available, run the two oasdiff commands yourself, with `--format text`, and tell the user that the checks in step 7 couldn't run. Before you decide that oasdiff is missing, run `oasdiff --version` as a command by itself.
 

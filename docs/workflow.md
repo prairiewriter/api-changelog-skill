@@ -34,14 +34,14 @@ The skill works in any coding agent that supports [Agent Skills](https://agentsk
 
 ### Install oasdiff
 
-The skill needs oasdiff version 1.15.0 or later (for OpenAPI 3.1) on your `PATH`. Install it in one of these ways:
+The skill needs oasdiff version 1.35.0 or later on your `PATH`. Earlier versions have security flaws (see [Security](#security)), so the skill's scripts refuse to run with them. Install it in one of these ways:
 
 | System | Command |
 |---|---|
 | macOS, with Homebrew | `brew install oasdiff` |
-| macOS or Linux | `curl -fsSL https://raw.githubusercontent.com/oasdiff/oasdiff/main/install.sh \| sh` |
+| macOS or Linux | From the [oasdiff releases page](https://github.com/oasdiff/oasdiff/releases), download the `.tar.gz` file for your system and `checksums.txt`. Check the file with `sha256sum -c checksums.txt --ignore-missing`, then extract it and put `oasdiff` on your `PATH`. |
 | Any system, with Go | `go install github.com/oasdiff/oasdiff@latest` |
-| Windows | From the [oasdiff releases page](https://github.com/oasdiff/oasdiff/releases), download the `windows` `.tar.gz` file for your processor. Extract it with `tar -xzf`, and add the folder that contains `oasdiff.exe` to your `PATH`. |
+| Windows | From the [oasdiff releases page](https://github.com/oasdiff/oasdiff/releases), download the `windows` `.tar.gz` file for your processor and `checksums.txt`. Compare `(Get-FileHash FILE).Hash` with the file's line in `checksums.txt`. Extract it with `tar -xzf`, and add the folder that contains `oasdiff.exe` to your `PATH`. |
 
 To confirm that oasdiff is installed, check its version:
 
@@ -49,7 +49,7 @@ To confirm that oasdiff is installed, check its version:
 oasdiff --version
 ```
 
-The command prints the installed version.
+The command prints the installed version. It must be 1.35.0 or later.
 
 ### Install the skill
 
@@ -294,6 +294,15 @@ Writers often don't hear about a spec change until after the release. You can fi
 - **Show what changed.** Copy [`.github/workflows/spec-change-alert.yml`](../.github/workflows/spec-change-alert.yml) from this repository to your API repository's `.github/workflows/` folder, and change `SPEC` and the path under `paths` to your spec. On each pull request that changes the spec, it runs oasdiff, shows the changes in the pull request's checks, and warns if any change is breaking.
 
 The writer then runs the skill to draft the changelog. The alert finds out what changed; the skill writes it up.
+
+## Security
+
+The specs you compare are input from other people, and oasdiff runs on your computer or in CI. These settings keep that safe:
+
+- **oasdiff 1.35.0 or later.** In 2026, advisories CVE-2026-53508 and CVE-2026-134818 reported that earlier versions could follow a `$ref` to another file or a URL even when told not to. Version 1.35.0 has the fixes. The skill's scripts refuse to run with an earlier version, and `doctor` reports it.
+- **External references are off.** By default, oasdiff follows a `$ref` to another file or a URL, so a spec could make it read a local file or reach an internal address. The skill's `prepare` script turns that off. If your spec is split across files and you trust both versions, run `prepare` with `--allow-external-refs`. The agent asks you before it adds the option.
+- **The alert treats pull requests as untrusted.** The spec-change alert workflow turns off external references, doesn't keep the GitHub token in the checkout, pins each action to a commit, and installs a pinned oasdiff release that it checks against the published checksum. If your spec is split across files and only trusted people can open pull requests, you can remove `--allow-external-refs=false` from the workflow.
+- **Never use `--open` with a private spec.** That oasdiff option uploads the comparison to oasdiff.com. The skill's scripts don't use it.
 
 ## Tips
 

@@ -86,7 +86,7 @@ def coverage_notes(changelog, review, before, after):
     exe = tool.find_oasdiff()
     if not exe or not (before.exists() and after.exists()):
         return None
-    code, out, _ = tool.run([exe, "changelog", str(before), str(after), "--format", "text"])
+    code, out, _ = tool.run([exe, "changelog", str(before), str(after), "--format", "text", tool.NO_EXTERNAL_REFS])
     if code != 0:
         return ["oasdiff failed on the case's specs"], []
     failures, warnings = tool.verify(changelog, review, before, after, tool.parse_changes(out))

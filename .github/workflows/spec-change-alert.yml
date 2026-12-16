@@ -1,7 +1,8 @@
 name: Spec change alert
 
 # Tells the docs team what changed in the OpenAPI spec, on every pull request
-# that changes it. It runs oasdiff only: no AI and no API key. Runs are free in
+# that changes it. It runs oasdiff only: no AI and no API key. oasdiff is a
+# pinned release, checked against its published checksum. Runs are free in
 # public repositories; in private ones, each run uses Actions minutes.
 #
 # In this repository, it watches the sample release's spec, so you can see it
@@ -25,12 +26,26 @@ jobs:
   diff:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
+          persist-credentials: false
 
+      # Pinned release, checked against the checksum published with it. Don't
+      # pipe an install script from a branch: it can change without notice.
       - name: Install oasdiff
-        run: curl -fsSL https://raw.githubusercontent.com/oasdiff/oasdiff/main/install.sh | version=1.35.0 sh
+        env:
+          OASDIFF_VERSION: "1.35.0"
+          OASDIFF_SHA256: a8023002fcb2eaa7f5758148a9303cb63d33b939886df312268bc0fc7b939140
+        run: |
+          set -euo pipefail
+          file="oasdiff_${OASDIFF_VERSION}_linux_amd64.tar.gz"
+          curl -fsSL -o "$RUNNER_TEMP/$file" "https://github.com/oasdiff/oasdiff/releases/download/v${OASDIFF_VERSION}/$file"
+          echo "${OASDIFF_SHA256}  $RUNNER_TEMP/$file" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/oasdiff"
+          tar -xzf "$RUNNER_TEMP/$file" -C "$RUNNER_TEMP/oasdiff" oasdiff
+          echo "$RUNNER_TEMP/oasdiff" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/oasdiff/oasdiff" --version
 
       - name: Compare the spec with the base branch
         run: |
@@ -43,7 +58,20 @@ jobs:
             exit 0
           fi
 
-          oasdiff changelog base.yaml "$SPEC" --format text > changes.txt
+          # A spec in a pull request is untrusted, so oasdiff doesn't follow a
+          # $ref to another file or a URL. If your spec is split across files
+          # and only trusted people can open pull requests, remove the option.
+          if ! oasdiff changelog base.yaml "$SPEC" --format text --allow-external-refs=false > changes.txt 2> oasdiff-error.txt; then
+            {
+              echo "## API spec changed, but oasdiff couldn't compare it"
+              echo
+              echo '```text'
+              cat oasdiff-error.txt
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning file=${SPEC}::oasdiff couldn't compare the spec. See the run summary."
+            exit 0
+          fi
 
           {
             echo "## API spec changed"

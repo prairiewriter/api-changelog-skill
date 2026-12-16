@@ -3,6 +3,7 @@
     python changelog_tool.py doctor
     python changelog_tool.py prepare BASE REVISION --changelog OUT.md
     python changelog_tool.py prepare --base-ref TAG REVISION --changelog OUT.md
+    python changelog_tool.py prepare BASE REVISION --allow-external-refs
     python changelog_tool.py check OUT.md
     python changelog_tool.py claims OUT.md
 
@@ -11,6 +12,9 @@ doctor   Checks the setup: Python, oasdiff and its version, git, and where the
 prepare  Runs oasdiff on the two specs, stops on any error, and saves the
          facts next to the changelog, in OUT.facts.json. With --base-ref, it
          gets the base spec from git, for example from the last release tag.
+         It doesn't follow a $ref to another file or a URL unless you add
+         --allow-external-refs, which you should do only if you trust both
+         specs. It requires oasdiff 1.35.0 or later, for security fixes.
 check    Checks the changelog and its review file against the facts: both
          files exist and are UTF-8, the review file has the right format,
          nothing internal is in the changelog, every change oasdiff found is
@@ -18,9 +22,9 @@ check    Checks the changelog and its review file against the facts: both
          exists in the specs. Exits with status 1 if anything fails.
 claims   Lists the changelog's sentences that make a claim a spec rarely
          supports: how the server behaves, what a response contains, a
-         reason, a migration step, a date, or a version. It's a reading list for the reviewers, not a
-         check: it never fails. Each listed sentence stays only if the spec
-         states it or Engineering confirms it.
+         reason, a migration step, a date, or a version. It's a reading
+         list for the reviewers, not a check: it never fails. Each listed
+         sentence stays only if the spec states it or Engineering confirms it.
 
 The facts file and the review file are internal. Don't publish them.
 Only the Python standard library is used.
@@ -38,8 +42,18 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import render_changelog as render  # noqa: E402
 
-MIN_OASDIFF = (1, 15, 0)
+# 1.35.0 is the tested version, and it includes the fixes for CVE-2026-53508
+# and CVE-2026-134818 (external $ref policy bypasses). Older versions can
+# follow external references even when told not to.
+MIN_OASDIFF = (1, 35, 0)
+MIN_OASDIFF_TEXT = "1.35.0"
 TESTED_OASDIFF = "1.35.0"
+
+# By default, oasdiff follows a $ref to another file or a URL. A spec could
+# use that to read local files or reach internal addresses, so prepare turns
+# it off unless the person running it says they trust both specs.
+NO_EXTERNAL_REFS = "--allow-external-refs=false"
+EXTERNAL_REF_ERROR = "disallowed external reference"
 
 CHANGE = re.compile(r"^(error|warning|info)\s+\[([a-z0-9-]+)\]")
 IN_API = re.compile(r"^\s+in API\s+([A-Z]+)\s+(\S+)")
@@ -279,9 +293,12 @@ def cmd_doctor(_args):
     else:
         v = oasdiff_version(exe)
         if v is None:
-            print(f"oasdiff at {exe}: couldn't read its version. Run `oasdiff --version`.")
+            print(f"oasdiff at {exe}: couldn't read its version. Run `oasdiff --version`. "
+                  f"Version {MIN_OASDIFF_TEXT} or later is required.")
+            ok = False
         elif v < MIN_OASDIFF:
-            print(f"oasdiff {'.'.join(map(str, v))}: too old. Version 1.15.0 or later is required; {TESTED_OASDIFF} is tested.")
+            print(f"oasdiff {'.'.join(map(str, v))}: too old. Version {MIN_OASDIFF_TEXT} or later is required, "
+                  "for security fixes; upgrade it.")
             ok = False
         else:
             print(f"oasdiff {'.'.join(map(str, v))}: OK (tested with {TESTED_OASDIFF})")
@@ -302,12 +319,16 @@ def cmd_prepare(args):
     revision = Path(args.revision)
     exe = find_oasdiff()
     if not exe:
-        print("oasdiff isn't installed or isn't on the PATH. Install oasdiff 1.15.0 or later: "
+        print(f"oasdiff isn't installed or isn't on the PATH. Install oasdiff {MIN_OASDIFF_TEXT} or later: "
               "https://github.com/oasdiff/oasdiff#installation", file=sys.stderr)
         return 2
     v = oasdiff_version(exe)
-    if v is not None and v < MIN_OASDIFF:
-        print(f"oasdiff {'.'.join(map(str, v))} is too old. Install 1.15.0 or later.", file=sys.stderr)
+    if v is None:
+        print(f"Couldn't read the version of oasdiff at {exe}. Install oasdiff {MIN_OASDIFF_TEXT} or later.", file=sys.stderr)
+        return 2
+    if v < MIN_OASDIFF:
+        print(f"oasdiff {'.'.join(map(str, v))} is too old. Install {MIN_OASDIFF_TEXT} or later, which has security fixes.",
+              file=sys.stderr)
         return 2
 
     if args.base_ref:
@@ -348,19 +369,28 @@ def cmd_prepare(args):
             print(f"{p} is a Swagger 2.0 spec. oasdiff reads OpenAPI 3.0 and 3.1 only. Convert it first.", file=sys.stderr)
             return 2
 
-    code, changelog_out, err = run([exe, "changelog", str(base), str(revision), "--format", "text"])
-    if code != 0:
-        print(f"oasdiff failed. Don't write a changelog from a failed run.\n{err.strip() or changelog_out.strip()}", file=sys.stderr)
-        return 2
-    code, breaking_out, err = run([exe, "breaking", str(base), str(revision), "--format", "text"])
-    if code != 0:
-        print(f"oasdiff failed. Don't write a changelog from a failed run.\n{err.strip() or breaking_out.strip()}", file=sys.stderr)
-        return 2
+    refs = [] if args.allow_external_refs else [NO_EXTERNAL_REFS]
+    for command in ("changelog", "breaking"):
+        code, out, err = run([exe, command, str(base), str(revision), "--format", "text", *refs])
+        if code != 0:
+            detail = err.strip() or out.strip()
+            if EXTERNAL_REF_ERROR in detail:
+                print("A spec refers to another file or a URL with $ref, and prepare doesn't follow those unless you "
+                      "say you trust both specs. If you do, run prepare again with --allow-external-refs. "
+                      f"Don't write a changelog from a failed run.\n{detail}", file=sys.stderr)
+            else:
+                print(f"oasdiff failed. Don't write a changelog from a failed run.\n{detail}", file=sys.stderr)
+            return 2
+        if command == "changelog":
+            changelog_out = out
+        else:
+            breaking_out = out
 
     changes = parse_changes(changelog_out)
     facts = {
         "note": "Internal. Written by changelog_tool.py prepare. Don't publish.",
-        "oasdiff_version": ".".join(map(str, v)) if v else None,
+        "oasdiff_version": ".".join(map(str, v)),
+        "external_refs_allowed": bool(args.allow_external_refs),
         "base": str(base.resolve()),
         "revision": str(revision.resolve()),
         "base_sha256": sha256(base),
@@ -440,6 +470,8 @@ def main(argv=None):
     p.add_argument("revision", help="the spec for this release")
     p.add_argument("--base-ref", help="get the base spec from git at this tag or commit, at the revision's path")
     p.add_argument("--changelog", default="changelog-draft.md", help="where the changelog will be saved")
+    p.add_argument("--allow-external-refs", action="store_true",
+                   help="follow $refs to other files or URLs; use only when you trust both specs")
     c = sub.add_parser("check", help="check the changelog and review file")
     c.add_argument("changelog")
     k = sub.add_parser("claims", help="list sentences for the reviewers to confirm")

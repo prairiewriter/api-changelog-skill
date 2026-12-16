@@ -23,7 +23,7 @@ IGNORE = {"api-version-not-bumped"}
 
 def oasdiff_changes(case_dir):
     out = subprocess.run(
-        ["oasdiff", "changelog", str(case_dir / "before.yaml"), str(case_dir / "after.yaml"), "--format", "json"],
+        ["oasdiff", "changelog", str(case_dir / "before.yaml"), str(case_dir / "after.yaml"), "--format", "json", "--allow-external-refs=false"],
         capture_output=True, text=True, check=True,
     ).stdout.strip()
     changes = json.loads(out) if out else []
